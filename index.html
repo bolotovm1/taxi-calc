@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Такси</title>
+<title>Дневник</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Такси">
+<meta name="apple-mobile-web-app-title" content="Дневник">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#ffd21f">
+<meta name="theme-color" content="#5b7cff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -38,8 +38,9 @@ button.o{background:transparent;color:var(--tx);border:1px solid var(--bd)}
 .e{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
 #kb{display:none;position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:10;width:auto;margin:0;padding:8px 16px;border-radius:20px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 
-:root{--ac:#ffd21f;--ac2:#ff9f1c}
-body{background:radial-gradient(900px 360px at 50% -120px,rgba(255,210,31,.4),transparent),var(--bg);min-height:100vh}
+:root{--ac:#5b7cff;--ac2:#8b5cf6;--acx:#fff;--glow:rgba(91,124,255,.35);--ring:rgba(91,124,255,.5);--hmut:rgba(255,255,255,.8);--hero1:#4f6bff;--hero2:#8b5cf6;--htx:#fff;--halo:rgba(91,124,255,.3)}
+body.t{--ac:#ffd21f;--ac2:#ff9f1c;--acx:#1a1a1a;--glow:rgba(255,159,28,.35);--ring:rgba(255,210,31,.6);--hmut:rgba(0,0,0,.6);--hero1:#ffd21f;--hero2:#ff9f1c;--htx:#1a1a1a;--halo:rgba(255,210,31,.4)}
+body{background:radial-gradient(900px 360px at 50% -120px,var(--halo),transparent),var(--bg);min-height:100vh}
 h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
 .c{border:0;border-radius:22px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.07);animation:up .45s both}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .c{border:1px solid var(--bd);box-shadow:none}}
@@ -47,12 +48,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
 @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 h2{display:flex;align-items:center;gap:6px;color:var(--tx);font-size:16px;text-transform:none;letter-spacing:0}
 input,select{border-radius:12px;padding:11px;transition:box-shadow .15s}
-input:focus,select:focus{outline:0;box-shadow:0 0 0 3px rgba(255,210,31,.6)}
-button{background:linear-gradient(135deg,var(--ac),var(--ac2));border-radius:14px;box-shadow:0 4px 12px rgba(255,159,28,.35);transition:transform .1s}
+input:focus,select:focus{outline:0;box-shadow:0 0 0 3px var(--ring)}
+button{background:linear-gradient(135deg,var(--ac),var(--ac2));border-radius:14px;box-shadow:0 4px 12px var(--glow);transition:transform .1s}
 button:active{transform:scale(.97)}
 button.s,button.o{box-shadow:none}
-.hero{background:linear-gradient(135deg,#ffd21f,#ff9f1c);color:#1a1a1a;border-radius:24px;padding:18px;margin-bottom:12px;box-shadow:0 10px 28px rgba(255,159,28,.35)}
-.hero .mut{color:rgba(0,0,0,.6)}
+.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));color:var(--htx);border-radius:24px;padding:18px;margin-bottom:12px;box-shadow:0 10px 28px var(--glow)}
+.hero .mut{color:var(--hmut)}
 .hero .big{font-size:38px}
 .bar{height:14px;border-radius:7px}
 .bar i{background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:7px;transition:width .6s}
@@ -66,8 +67,16 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--bd);bord
 </head>
 <body>
 <div class="w">
-<h1>🚕 Мои смены</h1>
-<div class="mut" id="mode" style="margin-bottom:10px"></div>
+<div class="mut" id="mode" style="margin-bottom:6px"></div>
+<div id="home">
+<h1>📒 Мой дневник</h1>
+<div class="hero" id="hh"></div>
+<div class="c" id="bcard" style="cursor:pointer"></div>
+<div class="c mut">➕ Другие ветки (расходы, прочие доходы) добавим позже</div>
+</div>
+<div id="taxi" style="display:none">
+<button class="s" id="back">← Дневник</button>
+<h1>🚕 Такси</h1>
 <div class="hero" id="today"></div>
 
 <div class="c">
@@ -142,6 +151,17 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--bd);bord
 </div>
 
 <div class="c">
+<h2>🎁 Доп. доход</h2>
+<div id="blist"></div>
+<div class="g" style="margin-top:10px">
+<div><label>Описание</label><input id="bn" type="text" placeholder="например, бонус за 125 поездок"></div>
+<div><label>Сумма, ₽</label><input id="ba" type="number" inputmode="decimal"></div>
+</div>
+<div style="margin-top:10px"><label>Дата</label><input id="bf" type="date"></div>
+<button id="badd">Добавить доп. доход</button>
+</div>
+
+<div class="c">
 <h2>📅 Недели</h2>
 <div id="weeks" class="mut">Пока пусто</div>
 </div>
@@ -163,11 +183,12 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--bd);bord
 <button id="rs" class="o">Восстановить из копии</button>
 </div>
 </div>
+</div>
 
 <button id="kb">Готово</button>
 <script>
 var K='taxi_calc_v1';
-var S={rent:2300,tax:5,goal:50000,payDow:2,hook:'',dayGoal:10000,goalDate:'',ins:366,entries:[]};
+var S={rent:2300,tax:5,goal:50000,payDow:2,hook:'',dayGoal:10000,goalDate:'',ins:366,bonuses:[],entries:[]};
 var tg=window.Telegram&&window.Telegram.WebApp,cs=null;
 try{
   if(tg&&tg.initData){
@@ -199,6 +220,12 @@ function weeks(inclCur){
     var w=wkStart(e.d);
     if(!m[w]){m[w]={start:w,earn:0,n:0,hrs:0};}
     m[w].earn+=earn(e);m[w].n++;m[w].hrs+=e.h;
+  });
+  (S.bonuses||[]).forEach(function(b){
+    if(!b.got){return;}
+    var w=wkStart(b.got);
+    if(!m[w]){m[w]={start:w,earn:0,n:0,hrs:0};}
+    m[w].earn+=b.amt*(1-S.tax/100);
   });
   var cur=wkStart(today());
   if(inclCur&&!m[cur]){m[cur]={start:cur,earn:0,n:0,hrs:0};}
@@ -248,15 +275,19 @@ function removeEntries(list){
     if(list.length){cs.removeItems(list.map(function(e){return 'e'+e.id;}),function(){});}
   }else{lsSave();}
 }
+function saveBonus(b){if(cs){cs.setItem('b'+b.id,JSON.stringify(b),function(){});}else{lsSave();}}
+function removeBonus(b){if(cs){cs.removeItem('b'+b.id,function(){});}else{lsSave();}}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function csLoad(done){
   cs.getKeys(function(err,keys){
     if(err||!keys||!keys.length){done();return;}
     cs.getItems(keys,function(err2,vals){
       if(!err2&&vals){
         if(vals.s){try{var o=JSON.parse(vals.s);S.rent=o.rent;S.tax=o.tax;S.goal=o.goal;if(o.payDow!==undefined){S.payDow=o.payDow;}if(o.hook){S.hook=o.hook;}if(o.dayGoal){S.dayGoal=o.dayGoal;}if(o.goalDate){S.goalDate=o.goalDate;}if(o.ins!==undefined){S.ins=o.ins;}}catch(e){}}
-        S.entries=[];
+        S.entries=[];S.bonuses=[];
         keys.forEach(function(k){
           if(k.charAt(0)==='e'&&vals[k]){try{S.entries.push(JSON.parse(vals[k]));}catch(e){}}
+          if(k.charAt(0)==='b'&&vals[k]){try{S.bonuses.push(JSON.parse(vals[k]));}catch(e){}}
         });
         S.entries.sort(function(a,b){return a.id-b.id;});
       }
@@ -295,6 +326,8 @@ function renderWeek(){
 function render(){
   var T=totals(),inc=0,hrs=0,tf=0,to=0,tx=0,ts=0;
   S.entries.forEach(function(e){inc+=e.inc;hrs+=e.h;tf+=e.fuel;to+=e.oth;ts+=e.ins||0;tx+=e.inc*e.tax/100;});
+  var bi=0;(S.bonuses||[]).forEach(function(b){if(b.got){bi+=b.amt;}});
+  inc+=bi;tx+=bi*S.tax/100;
   var exp=T.tp+tf+to+ts+tx;
   var n=S.entries.length,t=T.t,avg=n?t/n:0;
   $('tot').textContent=f(t);$('tot').className='big '+(n?cls(t):'');
@@ -303,6 +336,7 @@ function render(){
   var left=Math.max(0,S.goal-t),days=avg>0?Math.ceil(left/avg):null;
   $('stats').innerHTML=
     '<div class="row"><span>Заработано всего (грязными)</span><b>'+f(inc)+'</b></div>'+
+    (bi?'<div class="row"><span class="mut">· из них доп. доход</span><span class="mut">'+f(bi)+'</span></div>':'')+
     '<div class="row"><span>Расходы всего</span><b class="bad">'+f(exp)+'</b></div>'+
     '<div class="row"><span class="mut">· аренда (недель: '+T.W.length+')</span><span class="mut">'+f(T.tp)+'</span></div>'+
     '<div class="row"><span class="mut">· бензин</span><span class="mut">'+f(tf)+'</span></div>'+
@@ -311,8 +345,8 @@ function render(){
     '<div class="row"><span class="mut">· налог</span><span class="mut">'+f(tx)+'</span></div>'+
     '<div class="row"><span>Чистая прибыль</span><b class="'+(n?cls(t):'')+'">'+f(t)+'</b></div>'+
     '<div class="row"><span>Смен · часов на линии</span><b>'+n+' · '+Math.round(hrs*10)/10+'</b></div>'+
-    '<div class="row"><span>В час грязными</span><b>'+(hrs?f(inc/hrs):'—')+'</b></div>'+
-    '<div class="row"><span>В час чистыми</span><b class="'+(hrs?cls(t):'')+'">'+(hrs?f(t/hrs):'—')+'</b></div>'+
+    '<div class="row"><span>В час грязными</span><b>'+(hrs?f((inc-bi)/hrs):'—')+'</b></div>'+
+    '<div class="row"><span>В час чистыми</span><b class="'+(hrs?cls(t):'')+'">'+(hrs?f((t-bi*(1-S.tax/100))/hrs):'—')+'</b></div>'+
     '<div class="row"><span>Среднее чистыми за смену</span><b class="'+(n?cls(avg):'')+'">'+(n?f(avg):'—')+'</b></div>'+
     '<div class="row"><span>Цель</span><b>'+f(S.goal)+' ('+Math.round(p)+'%)</b></div>'+
     '<div class="row"><span>Осталось до цели</span><b>'+f(left)+'</b></div>'+
@@ -330,7 +364,7 @@ function render(){
     h+='<div class="e"><div><b>'+dm(e.d)+'</b> <span class="mut">'+e.h+' ч · доход '+f(e.inc)+'</span><div class="mut">грязными '+(e.h?f(e.inc/e.h):'—')+'/ч · чистыми '+(e.h?f(nv/e.h):'—')+'/ч</div></div><div style="text-align:right"><b class="'+cls(nv)+'">'+f(nv)+'</b><div class="mut">чистыми за день</div><button class="s" data-i="'+i+'">✕</button></div></div>';
   });
   $('list').innerHTML=h||'Пока пусто';
-  renderWeek();renderExtra();need();
+  renderWeek();renderExtra();renderBonus();renderHome();need();
 }
 
 /* ---------- выгрузка ---------- */
@@ -354,7 +388,7 @@ function buildStats(T){
   var E=S.entries,ti=0,th=0,tf=0,to=0,tx=0,ts=0,best=null,worst=null;
   E.forEach(function(e){var ea=earn(e);ti+=e.inc;th+=e.h;tf+=e.fuel;to+=e.oth;ts+=e.ins||0;tx+=e.inc*e.tax/100;if(!best||ea>earn(best)){best=e;}if(!worst||ea<earn(worst)){worst=e;}});
   var t=T.t,avg=t/E.length,left=Math.max(0,S.goal-t);
-  return [['Показатель','Значение'],['Смен',E.length],['Часов на линии',th],['Доход после комиссии',Math.round(ti)],['Бензин',Math.round(tf)],['Прочее',Math.round(to)],['Налог',Math.round(tx)],['Страховка',Math.round(ts)],['Расходы всего',Math.round(T.tp+tf+to+ts+tx)],['Заработано до аренды',Math.round(T.te)],['Аренда оплачена',Math.round(T.tp)],['Чистыми всего',Math.round(t)],['Среднее чистыми за смену',Math.round(avg)],['Доход в час (после комиссии)',th?Math.round(ti/th):0],['Чистыми в час',th?Math.round(t/th):0],['Лучшая смена (до аренды)',best.d+': '+Math.round(earn(best))],['Худшая смена (до аренды)',worst.d+': '+Math.round(earn(worst))],['Цель',S.goal],['Выполнено, %',S.goal?Math.round(t/S.goal*100):0],['Осталось до цели',Math.round(left)],['Смен до цели при таком темпе',avg>0?Math.ceil(left/avg):'—']];
+  return [['Показатель','Значение'],['Смен',E.length],['Часов на линии',th],['Доход после комиссии',Math.round(ti)],['Доп. доход получено',Math.round((S.bonuses||[]).reduce(function(a,b){return a+(b.got?b.amt:0);},0))],['Бензин',Math.round(tf)],['Прочее',Math.round(to)],['Налог',Math.round(tx)],['Страховка',Math.round(ts)],['Расходы всего',Math.round(T.tp+tf+to+ts+tx)],['Заработано до аренды',Math.round(T.te)],['Аренда оплачена',Math.round(T.tp)],['Чистыми всего',Math.round(t)],['Среднее чистыми за смену',Math.round(avg)],['Доход в час (после комиссии)',th?Math.round(ti/th):0],['Чистыми в час',th?Math.round(t/th):0],['Лучшая смена (до аренды)',best.d+': '+Math.round(earn(best))],['Худшая смена (до аренды)',worst.d+': '+Math.round(earn(worst))],['Цель',S.goal],['Выполнено, %',S.goal?Math.round(t/S.goal*100):0],['Осталось до цели',Math.round(left)],['Смен до цели при таком темпе',avg>0?Math.ceil(left/avg):'—']];
 }
 function saveFile(name,blob){
   var file=null;
@@ -400,6 +434,9 @@ function doExport(mode){
   if(wk){
     var w2=XLSX.utils.aoa_to_sheet(wk);w2['!cols']=[{wch:20},{wch:8},{wch:16},{wch:22},{wch:14}];
     XLSX.utils.book_append_sheet(wb,w2,'Недели');
+    var w4=XLSX.utils.aoa_to_sheet([['Дата','Описание','Сумма']].concat((S.bonuses||[]).filter(function(b){return b.got;}).map(function(b){return [b.got,b.name,b.amt];})));
+    w4['!cols']=[{wch:12},{wch:34},{wch:12}];
+    XLSX.utils.book_append_sheet(wb,w4,'Доп. доход');
     var w3=XLSX.utils.aoa_to_sheet(st);w3['!cols']=[{wch:32},{wch:18}];
     XLSX.utils.book_append_sheet(wb,w3,'Статистика');
   }
@@ -486,13 +523,52 @@ $('bk').onclick=function(){copyText(JSON.stringify(S)).then(function(){xm('Ко�
 $('rs').onclick=function(){
   try{
     var o=JSON.parse($('bt').value);if(!o.entries){throw 0;}
-    removeEntries(S.entries);
+    (S.bonuses||[]).forEach(removeBonus);removeEntries(S.entries);
     S.entries=o.entries.map(function(e,i){e.id=e.id||Date.now()+i;return e;});
     ['rent','tax','goal','payDow','hook','dayGoal','goalDate','ins'].forEach(function(k){if(o[k]!==undefined){S[k]=o[k];}});
-    saveSettings();S.entries.forEach(function(e){saveEntry(e);});
+    S.bonuses=o.bonuses||[];saveSettings();S.entries.forEach(function(e){saveEntry(e);});S.bonuses.forEach(function(b){saveBonus(b);});
     $('bt').value='';start();xm('Восстановлено ✔');
   }catch(e){xm('Не получилось: вставь копию целиком');}
 };
+
+/* ---------- бонусы, главная ---------- */
+function renderBonus(){
+  var B=S.bonuses||[],h='';
+  B.slice().reverse().forEach(function(b){
+    var i=B.indexOf(b);
+    h+='<div class="e"><div><b>'+esc(b.name)+'</b> <span class="mut">'+dm(b.got||b.from||today())+(b.got?'':' · ждёт')+'</span></div><div><b class="'+(b.got?'ok':'')+'">'+(b.got?'+':'')+f(b.amt)+'</b> '+(b.got?'':'<button class="s" data-b="'+i+'" data-a="got">✔</button>')+'<button class="s" data-b="'+i+'" data-a="del">✕</button></div></div>';
+  });
+  $('blist').innerHTML=h||'<span class="mut">Пока нет записей</span>';
+}
+function renderHome(){
+  var T=totals(),td=today(),tn=0,c=0;
+  S.entries.forEach(function(e){if(e.d===td){tn+=net(e);c++;}});
+  $('hh').innerHTML='<div class="mut">Всего чистыми по всем веткам</div><div class="big">'+f(T.t)+'</div><div class="mut">сегодня: '+(c?f(tn):'—')+'</div>';
+  $('bcard').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:20px;font-weight:700">🚕 Такси</div><div class="mut">Чистыми: '+f(T.t)+' · смен: '+S.entries.length+'</div></div><div style="font-size:26px">›</div></div>';
+}
+function show(v){
+  $('home').style.display=v==='home'?'block':'none';
+  $('taxi').style.display=v==='taxi'?'block':'none';
+  document.body.className=v==='taxi'?'t':'';
+  window.scrollTo(0,0);
+}
+$('bcard').onclick=function(){show('taxi');};
+$('back').onclick=function(){show('home');};
+$('badd').onclick=function(){
+  if(!num('ba')){return;}
+  var d=$('bf').value||today();
+  var b={id:Date.now(),name:$('bn').value.trim()||'Доп. доход',amt:num('ba'),from:d,to:d,got:d};
+  S.bonuses.push(b);saveBonus(b);
+  $('bn').value='';$('ba').value='';render();
+};
+$('blist').addEventListener('click',function(ev){
+  var a=ev.target.getAttribute&&ev.target.getAttribute('data-a'),i=ev.target.getAttribute&&ev.target.getAttribute('data-b');
+  if(!a||i===null){return;}
+  var b=S.bonuses[+i];if(!b){return;}
+  if(a==='got'){b.got=today();saveBonus(b);}
+  if(a==='del'){S.bonuses.splice(+i,1);removeBonus(b);}
+  render();
+});
 
 /* ---------- клавиатура ---------- */
 var kb=$('kb');
@@ -510,7 +586,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&isField(e.ta
 
 /* ---------- старт ---------- */
 function start(){
-  $('rent').value=S.rent;$('tax').value=S.tax;$('goal').value=S.goal;$('pdow').value=String(S.payDow);$('hook').value=S.hook||'';$('insd').value=S.ins;$('insf').value=S.ins;$('skey').value=skey();$('dg').value=S.dayGoal;$('gd').value=S.goalDate||'';
+  $('rent').value=S.rent;$('tax').value=S.tax;$('goal').value=S.goal;$('pdow').value=String(S.payDow);$('hook').value=S.hook||'';$('insd').value=S.ins;$('insf').value=S.ins;$('bf').value=today();$('skey').value=skey();$('dg').value=S.dayGoal;$('gd').value=S.goalDate||'';
   $('d').value=today();
   $('mode').textContent=cs?'Данные хранятся в твоём аккаунте Telegram':(syncOn()?'☁️ Синхронизация включена':'Данные хранятся только на этом телефоне');
   render();preview();

@@ -1,0 +1,1 @@
+{"name": "Мой дневник", "short_name": "Дневник", "start_url": "./", "display": "standalone", "background_color": "#5b7cff", "theme_color": "#5b7cff", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
