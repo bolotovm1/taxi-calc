@@ -97,6 +97,15 @@ input::-webkit-date-and-time-value{text-align:left}
 .cw{font-size:11px;color:var(--mut);text-align:center}
 .cd{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;background:var(--bg);border:1px solid var(--bd)}
 .cd.t{border:2px solid var(--ac)}
+.acc>h2{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin-bottom:0}
+.acc>h2::after{content:'▾';color:var(--mut);transition:transform .2s}
+.acc.closed>h2::after{transform:rotate(-90deg)}
+.acc:not(.closed)>h2{margin-bottom:12px}
+.acc.closed>*:not(h2){display:none}
+.ss{padding:12px 0;border-top:1px solid var(--bd)}
+.ss:first-of-type{border-top:0}
+.sub{font-size:14px;margin:0 0 8px;font-weight:700}
+.bd{display:inline-flex;width:22px;height:22px;min-width:22px;border-radius:50%;align-items:center;justify-content:center;font-size:9px;font-weight:800;margin-right:6px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -129,76 +138,42 @@ input::-webkit-date-and-time-value{text-align:left}
 
 </div>
 <div id="taxi" style="display:none">
-<button class="s" id="back">← Дневник</button>
+<div style="display:flex;justify-content:space-between;align-items:center"><button class="s" id="back">← Дневник</button><button class="s" id="tgear" style="font-size:26px;padding:4px 8px">⚙️</button></div>
 <h1>🚕 Такси</h1>
 <div class="hero" id="today"></div>
-<div class="c"><h2>💡 Совет на сегодня</h2><div id="adv"></div></div>
-<div class="c"><h2>🔮 Прогноз</h2><div id="fc"></div></div>
 <div class="c" id="tcard" style="display:none"><h2>⏱ Таймер смены</h2><div class="big" id="tt">00:00:00</div><div class="mut" id="ts">Не запущен</div>
 <div class="g" style="margin-top:8px"><button id="tgo" style="margin:0">▶ Старт</button><button id="tst" class="o" style="margin:0">⏹ Стоп и записать</button></div></div>
-
+<div class="c"><h2>✍️ Записать смену</h2>
+<label>Дата</label><input id="d" type="date">
+<div style="margin-top:12px"><label>Время работы: с, по, доход и пробег за каждый отрезок</label>
+<div id="ivs"></div>
+<button class="s" id="ivadd" type="button">＋ ещё интервал</button>
+<div class="mut" id="ivsum"></div>
+<div class="mut">Часы, пробег и бензин считаются сами. Если в этот день уже есть смена, интервалы добавятся к ней.</div></div>
+<div class="g" style="margin-top:12px">
+<div><label>Доход за день, ₽ <span class="ab" id="ai">авто</span></label><input id="inc" type="number" inputmode="decimal"></div>
+<div><label>Бензин, ₽ <span class="ab" id="af">авто</span></label><input id="fuel" type="number" inputmode="decimal" value="0"></div>
+<div><label>🛡 Страховка на 24 ч, ₽</label><input id="insf" type="number" inputmode="decimal"></div>
+<div><label>Прочее, ₽</label><input id="oth" type="number" inputmode="decimal" value="0"></div>
+</div>
+<div style="margin-top:10px"><label>Категория прочего</label><select id="cat"><option>Мойка</option><option>Масло и ТО</option><option>Ремонт</option><option>Штраф</option><option>Другое</option></select></div>
+<div class="chips" style="margin:10px 0 0"><button class="chip on" id="ins1" type="button">Купил страховку на сутки</button><button class="chip" id="ins0" type="button">Уже действует (0 ₽)</button></div>
+<div class="mut">Страховка действует 24 часа: за сутки её записывают один раз. Если купил раньше и она ещё действует, нажми «Уже действует».</div>
+<input id="h" type="hidden" value="0"><input id="km" type="hidden"><input id="ltr" type="hidden">
+<button id="add">Добавить смену</button>
+<button class="o" id="ecan" style="display:none">Отменить изменение</button>
+<div id="prev" class="mut" style="margin-top:8px"></div>
+</div>
 <div class="c">
 <h2>🗓 Неделя аренды</h2>
 <div id="week"></div>
 <div class="mut" style="margin-top:6px">«Заработано до аренды» — это доход после комиссии минус бензин, страховку и прочее. Неделя считается от дня оплаты.</div>
 </div>
-<div class="c" id="wf" style="display:none"><h2>Оплата недели</h2><div class="mut" id="wfl"></div>
+<div id="wfh"><div class="c" id="wf" style="display:none"><h2>Оплата недели</h2><div class="mut" id="wfl"></div>
 <label style="margin-top:8px">Как платил за аренду</label>
 <select id="wm"><option value="w">За неделю целиком</option><option value="d">За дни (аренда × дни)</option><option value="c">Другая сумма</option><option value="0">Не платил</option></select>
 <div style="margin-top:10px"><label>Для «за дни»: сколько дней (пусто = по числу дней со сменами). Для «другая сумма»: сумма, ₽</label><input id="wv" type="number" inputmode="decimal"></div>
-<div class="g" style="margin-top:8px"><button id="wsave" style="margin:0">Сохранить</button><button id="wcan" class="o" style="margin:0">Отмена</button></div></div>
-
-<div class="c">
-<h2>⚙️ Настройки</h2>
-<div class="g">
-<div><label>Аренда в день, ₽</label><input id="rent" type="number" inputmode="decimal"></div>
-<input id="tax" type="hidden" value="0">
-</div>
-<div class="g" style="margin-top:10px">
-<div><label>Цель, ₽ чистыми</label><input id="goal" type="number" inputmode="decimal"></div>
-<div><label>День оплаты аренды</label><select id="pdow"><option value="1">Понедельник</option><option value="2">Вторник</option><option value="3">Среда</option><option value="4">Четверг</option><option value="5">Пятница</option><option value="6">Суббота</option><option value="0">Воскресенье</option></select></div>
-</div>
-<div class="mut" style="margin-top:6px">Оплата за неделю = аренда в день × 7.</div>
-
-
-<div class="g" style="margin-top:10px">
-<div><label>Цель на день, ₽ чистыми</label><input id="dg" type="number" inputmode="decimal"></div>
-<div><label>Цель к дате</label><input id="gd" type="date"></div>
-</div>
-<div style="margin-top:10px"><label>Страховка в день, ₽ (подставляется в каждую смену)</label><input id="insd" type="number" inputmode="decimal"></div>
-<div class="g" style="margin-top:10px">
-<div><label>Расход, л на 100 км</label><input id="cons" type="number" inputmode="decimal"></div>
-<div><label>Цена бензина, ₽/л</label><input id="fp" type="number" inputmode="decimal"></div>
-</div>
-</div>
-
-<div class="c">
-<h2>✍️ Записать смену</h2>
-<div class="g">
-<div><label>Дата</label><input id="d" type="date"></div>
-<div><label>Часов на линии <span class="ab" id="ah">авто</span></label><input id="h" type="number" inputmode="decimal" value="12"></div>
-<div><label>Доход (из Яндекс Про), ₽ <span class="ab" id="ai">авто</span></label><input id="inc" type="number" inputmode="decimal"></div>
-<div><label>Бензин за день, ₽ <span class="ab" id="af">авто</span></label><input id="fuel" type="number" inputmode="decimal" value="0"></div>
-</div>
-<div style="margin-top:12px"><label>Время работы: с, по и доход за этот отрезок (можно несколько за день)</label>
-<div id="ivs"></div>
-<button class="s" id="ivadd" type="button">＋ ещё интервал</button>
-<div class="mut">Часы, доход, пробег и бензин посчитаются сами (помечены «авто»). Если в этот день уже есть смена, новые интервалы добавятся к ней, и день посчитается как один.</div></div>
-<div class="g" style="margin-top:10px">
-<div><label>Прочее (мойка, штраф), ₽</label><input id="oth" type="number" inputmode="decimal" value="0"></div>
-<div><label>Страховка, ₽</label><input id="insf" type="number" inputmode="decimal"></div>
-</div>
-<div class="g" style="margin-top:10px">
-<div><label>Категория прочего</label><select id="cat"><option>Мойка</option><option>Масло и ТО</option><option>Ремонт</option><option>Штраф</option><option>Другое</option></select></div>
-<div><label>Пробег за день, км <span class="ab" id="ak">авто</span></label><input id="km" type="number" inputmode="decimal"></div>
-<input id="ltr" type="hidden">
-</div>
-<div class="mut" style="margin-top:6px">Выходные записывать не нужно: аренда недели считается целиком.</div>
-<button id="add">Добавить смену</button>
-<button class="o" id="ecan" style="display:none">Отменить изменение</button>
-<div id="prev" class="mut" style="margin-top:8px"></div>
-</div>
-
+<div class="g" style="margin-top:8px"><button id="wsave" style="margin:0">Сохранить</button><button id="wcan" class="o" style="margin:0">Отмена</button></div></div></div>
 <div class="c">
 <h2>💰 Итог</h2>
 <div class="big" id="tot">0 ₽</div>
@@ -206,30 +181,7 @@ input::-webkit-date-and-time-value{text-align:left}
 <div class="bar"><i id="pb"></i></div>
 <div id="stats"></div>
 </div>
-
-<div class="c"><h2>📈 График по сменам</h2><div class="ch" id="chart"></div></div>
-<div class="c"><h2>⏱ Лучшее время (доход в час)</h2><div id="parts"></div></div>
-<div class="c"><h2>🏆 Рекорды и серии</h2><div id="recs"></div></div>
-<div class="c"><h2>⚖️ Эта неделя и прошлая</h2><div id="cmp"></div></div>
-<div class="c"><h2>🗓 Календарь смен</h2>
-<div style="display:flex;justify-content:space-between;align-items:center"><button class="s" id="cpv" style="font-size:22px">‹</button><b id="cm"></b><button class="s" id="cnx" style="font-size:22px">›</button></div>
-<div class="cgrid" id="cg"></div>
-<div class="mut" id="ci" style="margin-top:8px">Нажми на день, чтобы увидеть детали. Зелёный: прибыль, красный: убыток.</div></div>
-<div class="c"><h2>⛽ Бензин и пробег</h2><div id="fuelst"></div></div>
-<div class="c"><h2>🔧 Обслуживание авто</h2>
-<div class="g"><div><label>Пробег авто сейчас, км</label><input id="od" type="number" inputmode="decimal"></div><button id="odb" style="margin:0">Обновить пробег</button></div>
-<div class="mut" id="odi" style="margin:8px 0"></div>
-<div id="vl"></div>
-<div class="g" style="margin-top:10px"><div><label>Что делать</label><input id="vn" type="text" placeholder="Замена масла"></div><div><label>Каждые, км</label><input id="ve" type="number" inputmode="decimal" placeholder="10000"></div></div>
-<div style="margin-top:10px"><label>Сделано на пробеге, км (пусто = сейчас)</label><input id="vd" type="number" inputmode="decimal"></div>
-<button id="vadd">Добавить напоминание</button></div>
-<div class="c"><h2>⛽ Заправки</h2><div id="fl"></div>
-<div class="g" style="margin-top:8px"><div><label>Заправил на, ₽</label><input id="fa" type="number" inputmode="decimal"></div><div><label>Дата</label><input id="fd" type="date"></div></div>
-<button id="fadd">Записать заправку</button>
-<div class="mut" style="margin-top:6px">Бензин в расходах считается по пробегу, заправки нужны, чтобы видеть остаток: что заправил и не израсходовал, переходит на следующие смены.</div></div>
-<div class="c"><h2>🧾 Прочие расходы</h2><div id="cats"></div></div>
-
-<div class="c">
+<div class="c acc closed">
 <h2>🎯 Сколько нужно за смену</h2>
 <div class="g">
 <div><label>Хочу чистыми в день, ₽</label><input id="t" type="number" inputmode="decimal" value="10000"></div>
@@ -237,8 +189,7 @@ input::-webkit-date-and-time-value{text-align:left}
 </div>
 <div id="need" style="margin-top:10px"></div>
 </div>
-
-<div class="c">
+<div class="c acc closed">
 <h2>🎁 Доп. доход</h2>
 <div id="blist"></div>
 <div class="g" style="margin-top:10px">
@@ -248,23 +199,28 @@ input::-webkit-date-and-time-value{text-align:left}
 <div style="margin-top:10px"><label>Дата</label><input id="bf" type="date"></div>
 <button id="badd">Добавить доп. доход</button>
 </div>
-
-<div class="c">
+<div class="c acc closed">
 <h2>📅 Недели</h2>
 <div id="weeks" class="mut">Пока пусто</div>
 </div>
-
-<div class="c">
-<h2>🚕 Смены</h2>
-<div id="list" class="mut">Пока пусто</div>
-<button id="xl">📥 Сохранить день в Excel</button>
-<button id="xa">📊 Сохранить общую таблицу (все дни + статистика)</button>
-<button id="cp" class="o">📋 Скопировать всё (вставить в Заметки или Таблицы)</button>
-<div id="xs" class="mut" style="margin-top:6px"></div>
-<button class="s" id="clr" style="margin-top:8px">Очистить всё</button>
-</div>
-
-
+<div class="c acc closed"><h2>🚕 Смены</h2><div id="list" class="mut">Пока пусто</div></div>
+<div class="c acc closed"><h2>⛽ Бензин, заправки и расходы</h2><div class="ss"><h3 class="sub">⛽ Бензин и пробег</h3><div id="fuelst"></div></div><div class="ss"><h3 class="sub">⛽ Заправки</h3><div id="fl"></div>
+<div class="g" style="margin-top:8px"><div><label>Заправил на, ₽</label><input id="fa" type="number" inputmode="decimal"></div><div><label>Дата</label><input id="fd" type="date"></div></div>
+<div class="g" style="margin-top:10px"><div><label>Заправка</label><select id="fts"><option value="">—</option><option>Лукойл</option><option>Роснефть</option><option>Газпромнефть</option><option>Татнефть</option><option>Башнефть</option><option>Нефтьмагистраль</option><option>Трасса</option><option>Другая</option></select></div><div><label>Топливо</label><select id="ftt"><option value="">—</option><option>92</option><option>95</option><option>95+</option><option>98</option><option>100</option><option>ДТ</option></select></div></div>
+<div style="margin-top:10px"><label>Цена, ₽/л (необязательно)</label><input id="fpr" type="number" inputmode="decimal"></div>
+<button id="fadd">Записать заправку</button>
+<div class="mut" style="margin-top:6px">Бензин в расходах считается по пробегу, заправки нужны, чтобы видеть остаток. Цена из заправки подставится в настройки бензина.</div></div><div class="ss"><h3 class="sub">🧾 Прочие расходы</h3><div id="cats"></div></div></div>
+<div class="c acc closed"><h2>🔧 Обслуживание авто</h2>
+<div class="g"><div><label>Пробег авто сейчас, км</label><input id="od" type="number" inputmode="decimal"></div><button id="odb" style="margin:0">Обновить пробег</button></div>
+<div class="mut" id="odi" style="margin:8px 0"></div>
+<div id="vl"></div>
+<div class="g" style="margin-top:10px"><div><label>Что делать</label><input id="vn" type="text" placeholder="Замена масла"></div><div><label>Каждые, км</label><input id="ve" type="number" inputmode="decimal" placeholder="10000"></div></div>
+<div style="margin-top:10px"><label>Сделано на пробеге, км (пусто = сейчас)</label><input id="vd" type="number" inputmode="decimal"></div>
+<button id="vadd">Добавить напоминание</button></div>
+<div class="c acc closed"><h2>📊 Аналитика</h2><div class="ss"><h3 class="sub">💡 Совет на сегодня</h3><div id="adv"></div></div><div class="ss"><h3 class="sub">🔮 Прогноз</h3><div id="fc"></div></div><div class="ss"><h3 class="sub">📈 График по сменам</h3><div class="ch" id="chart"></div></div><div class="ss"><h3 class="sub">⏱ Лучшее время (доход в час)</h3><div id="parts"></div></div><div class="ss"><h3 class="sub">🏆 Рекорды и серии</h3><div id="recs"></div></div><div class="ss"><h3 class="sub">⚖️ Эта неделя и прошлая</h3><div id="cmp"></div></div><div class="ss"><h3 class="sub">🗓 Календарь смен</h3>
+<div style="display:flex;justify-content:space-between;align-items:center"><button class="s" id="cpv" style="font-size:22px">‹</button><b id="cm"></b><button class="s" id="cnx" style="font-size:22px">›</button></div>
+<div class="cgrid" id="cg"></div>
+<div class="mut" id="ci" style="margin-top:8px">Нажми на день, чтобы увидеть детали. Зелёный: прибыль, красный: убыток.</div></div></div>
 </div>
 
 <div id="ledger" class="view">
@@ -340,7 +296,7 @@ input::-webkit-date-and-time-value{text-align:left}
 <button class="s" data-back="1">← Дневник</button>
 <h1 id="ch">🚗 Личное авто</h1>
 <div class="hero" id="cs"></div>
-<div class="c"><div class="g"><div><label>Название авто</label><input id="cn" type="text"></div><div><label>Пробег сейчас, км</label><input id="co" type="number" inputmode="decimal"></div></div><button id="cob">Сохранить</button></div>
+<div class="c acc closed"><h2>⚙️ Настройки авто</h2><div class="g"><div><label>Название авто</label><input id="cn" type="text"></div><div><label>Пробег сейчас, км</label><input id="co" type="number" inputmode="decimal"></div></div><button id="cob">Сохранить</button></div>
 <div class="chips" id="ctabs"></div>
 
 <div id="ct_x">
@@ -362,65 +318,96 @@ input::-webkit-date-and-time-value{text-align:left}
 
 <div id="ct_f">
 <div class="c"><h2>Новая заправка</h2>
-<div class="g"><div><label>Дата</label><input id="cfd" type="date"></div><div><label>Пробег, км</label><input id="cfo" type="number" inputmode="decimal"></div><div><label>Литров</label><input id="cfl" type="number" inputmode="decimal"></div><div><label>Сумма, ₽</label><input id="cfa" type="number" inputmode="decimal"></div></div>
+<label>Заправка</label><div class="chips" id="cfst"></div>
+<label>Топливо</label><div class="chips" id="cftp"></div>
+<div class="g"><div><label>Дата</label><input id="cfd" type="date"></div><div><label>Пробег, км</label><input id="cfo" type="number" inputmode="decimal"></div><div><label>Литров</label><input id="cfl" type="number" inputmode="decimal"></div><div><label>Цена, ₽/л</label><input id="cfp" type="number" inputmode="decimal"></div></div>
+<div style="margin-top:10px"><label>Сумма, ₽ (считается из литров и цены)</label><input id="cfa" type="number" inputmode="decimal"></div>
 <div class="mut" style="margin-top:6px">Расход считается между заправками до полного бака, для него нужны пробег и литры.</div>
 <button id="cfadd">Записать заправку</button></div>
-<div class="c"><h2>Бензин</h2><div id="cfs"></div></div>
+<div class="c"><h2>Бензин и цены</h2><div id="cfs"></div></div>
 <div class="c"><h2>Заправки</h2><div id="cfx"></div></div>
 </div>
 
 <div id="ct_p">
-<div class="c"><h2>План</h2>
+<div class="chips" id="cptabs"></div>
+<div class="c" id="cpform"><h2>План</h2>
 <div class="g"><div><label>Что нужно сделать</label><input id="cpn" type="text" placeholder="Поменять колодки"></div><div><label>Примерно, ₽</label><input id="cpc" type="number" inputmode="decimal"></div></div>
-<div class="mut" style="margin-top:6px">Когда отметишь «сделано», сумма сама запишется в траты.</div>
+<div class="mut" style="margin-top:6px">Когда отметишь «Выполнено», сумма сама запишется в траты.</div>
 <button id="cpadd">Добавить в план</button></div>
 <div id="cpl"></div>
 </div>
 </div>
 
+<div id="taxiset" class="view">
+<button class="s" data-back="taxi">← Такси</button>
+<h1>⚙️ Настройки такси</h1>
+<input id="tax" type="hidden" value="0">
+<div class="c acc closed"><h2>🚗 Аренда машины</h2>
+<label>Аренда в день, ₽</label><input id="rent" type="number" inputmode="decimal">
+<div style="margin-top:10px"><label>В какой день недели платишь за неделю вперёд</label><select id="pdow"><option value="1">Понедельник</option><option value="2">Вторник</option><option value="3">Среда</option><option value="4">Четверг</option><option value="5">Пятница</option><option value="6">Суббота</option><option value="0">Воскресенье</option></select></div>
+<div class="mut" style="margin-top:6px">Оплата за неделю = аренда в день × 7. Способ оплаты конкретной недели меняется в блоке «Неделя аренды» кнопкой ✏️.</div></div>
+<div class="c acc closed"><h2>🛡 Страховка</h2>
+<label>Сколько стоит страховка на 24 часа, ₽</label><input id="insd" type="number" inputmode="decimal"></div>
+<div class="c acc closed"><h2>🎯 Цели такси</h2>
+<div class="sub">Общая цель</div>
+<label>Заработать чистыми, ₽</label><input id="goal" type="number" inputmode="decimal">
+<div style="margin-top:10px"><label>К какой дате (необязательно)</label><input id="gd" type="date"></div>
+<div class="sub" style="margin-top:16px">На один день</div>
+<label>Цель на день, ₽ чистыми</label><input id="dg" type="number" inputmode="decimal"></div>
+<div class="c acc closed"><h2>⛽ Бензин</h2>
+<div class="g"><div><label>Расход, л на 100 км</label><input id="cons" type="number" inputmode="decimal"></div><div><label>Цена бензина, ₽/л</label><input id="fp" type="number" inputmode="decimal"></div></div>
+<div class="mut" style="margin-top:6px">По ним бензин в смене считается из пробега.</div></div>
+<div class="c acc closed"><h2>📤 Данные такси</h2>
+<button id="xl">📥 Сохранить день в Excel</button>
+<button id="xa">📊 Сохранить общую таблицу такси (все дни + статистика)</button>
+<button id="cp" class="o">📋 Скопировать всё (вставить в Заметки или Таблицы)</button>
+<div id="xs" class="mut" style="margin-top:6px"></div></div>
+<div class="c acc closed"><h2>🗑 Очистить данные такси</h2>
+<div class="mut">Удалит смены, доп. доход, оплату недель, заправки и обслуживание такси. Другие ветки, цели, долги и личное авто не затрагиваются.</div>
+<input id="ctxt" type="text" placeholder="Напиши слово: удалить" style="margin-top:10px">
+<button id="cok" class="o">Удалить данные такси</button>
+<div class="mut" id="cmsg" style="margin-top:6px"></div></div>
+</div>
+
 <div id="settings" class="view">
 <button class="s" data-back="1">← Дневник</button>
 <h1>⚙️ Настройки</h1>
-<div class="c">
-<h2>🔒 Защита</h2>
+<div class="c acc closed"><h2>🔒 Защита</h2>
 <div id="secs" class="mut" style="margin-bottom:8px"></div>
 <div class="g"><input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN 4–6 цифр"><button id="pset" style="margin:0">Установить PIN</button></div>
 <button id="bio" class="o">Включить Face ID</button>
-<button id="prm" class="s">Убрать PIN</button>
-</div>
-<div class="c">
-<h2>🧰 Функции</h2>
+<button id="prm" class="s">Убрать PIN</button></div>
+<div class="c acc closed"><h2>⏱ Таймер смены</h2>
 <button id="ton" class="o"></button>
-<div class="mut" style="margin-top:6px">Таймер смены появляется в ветке такси, когда он включён. Его состояние и время не сбрасываются при выключении.</div>
-<div class="g" style="margin-top:12px"><div><label>Авто-копилка, % с каждой смены</label><input id="apct" type="number" inputmode="decimal"></div><div><label>Куда откладывать</label><input id="aplace" type="text"></div></div>
-<div class="mut" style="margin-top:6px">0 = выключено. Откладывается процент от прибыли смены (после бензина и страховки), запись появляется в «Отложенные».</div>
-</div>
-<div class="c">
-<h2>💾 Данные приложения</h2>
+<div class="mut" style="margin-top:6px">Когда включён, карточка таймера появляется в ветке такси. Время не сбрасывается при выключении.</div></div>
+<div class="c acc closed"><h2>💰 Авто-копилка</h2>
+<div class="g"><div><label>% с каждой смены</label><input id="apct" type="number" inputmode="decimal"></div><div><label>Куда откладывать</label><input id="aplace" type="text"></div></div>
+<div class="mut" style="margin-top:6px">0 = выключено. Откладывается процент от прибыли смены (после бензина и страховки), запись появляется в «Отложенные».</div></div>
+<div class="c acc closed"><h2>☁️ Синхронизация и отправка в бота</h2>
+<label>Адрес сервера Cloudflare</label><input id="hook" type="url" placeholder="https://....workers.dev">
+<div style="margin-top:10px"><label>Ключ синхронизации (придумай длинный пароль)</label><input id="skey" type="password" placeholder="хранится только на твоих устройствах"></div></div>
+<div class="c acc closed"><h2>💾 Данные приложения</h2>
 <button id="xall">📥 Сохранить таблицу со всеми данными</button>
 <button id="xup" class="o">📤 Загрузить данные из таблицы</button>
 <input type="file" id="xf" accept=".xlsx,.xls" style="display:none">
 <button id="xok" style="display:none"></button>
-<div class="mut" id="ss" style="margin-top:8px">Таблица (Excel) содержит все ветки. Если что-то собьётся, загрузи её обратно.</div>
-</div>
-<div class="c">
-<h2>☁️ Синхронизация и отправка в бота</h2>
-<div style="margin-top:10px"><label>Адрес сервера Cloudflare (синхронизация и отправка в бота)</label><input id="hook" type="url" placeholder="https://....workers.dev"></div>
-<div style="margin-top:10px"><label>Ключ синхронизации (придумай длинный пароль)</label><input id="skey" type="password" placeholder="хранится только на твоих устройствах"></div>
-</div>
-<div class="c">
-<h2>💾 Резервная копия</h2>
+<div class="mut" id="ss" style="margin-top:8px">Таблица (Excel) содержит все ветки. Если что-то собьётся, загрузи её обратно.</div></div>
+<div class="c acc closed"><h2>📋 Резервная копия текстом</h2>
 <button id="bk">Скопировать копию всех данных</button>
 <textarea id="bt" placeholder="Чтобы восстановить, вставь сюда скопированную копию"></textarea>
-<button id="rs" class="o">Восстановить из копии</button>
-</div>
+<button id="rs" class="o">Восстановить из копии</button></div>
+<div class="c acc closed"><h2>⚠️ Опасная зона</h2>
+<div class="mut">Удалит ВСЕ данные приложения: такси, расходы, доходы, долги, цели, заметки, отложенные, личное авто. Настройки и PIN останутся.</div>
+<input id="wtxt" type="text" placeholder="Напиши слово: удалить" style="margin-top:10px">
+<button id="wok" class="o">Удалить все данные</button>
+<div class="mut" id="wmsg" style="margin-top:6px"></div></div>
 </div>
 </div>
 
 <div id="lock"><div style="font-size:22px;font-weight:700">🔒 Дневник</div><div class="mut" id="lm">Загрузка…</div><div class="dots" id="dots"></div><div class="pad" id="pad"></div></div>
 <button id="kb">Готово</button>
 <script>
-var VER='2026-12-22n';
+var VER='2026-12-22o';
 (function(){
   try{
     fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
@@ -433,7 +420,7 @@ var VER='2026-12-22n';
   }catch(e){}
 })();
 var K='taxi_calc_v1';
-var S={rent:2300,tax:5,goal:50000,payDow:2,hook:'',dayGoal:10000,goalDate:'',ins:366,cons:10,fp:60,fills:[],wpay:[],svc:[],odo:0,odoD:'',carName:'Личное авто',carOdo:0,timerOn:false,autoPct:0,autoPlace:'Копилка',csv:[],plans:[],cf:[],bonuses:[],debts:[],rec:[],ledger:[],notes:[],gl:[],saves:[],branches:[],pin:'',salt:'',plen:4,entries:[]};
+var S={rent:0,tax:0,goal:0,payDow:1,hook:'',dayGoal:0,goalDate:'',ins:0,cons:0,fp:0,fills:[],wpay:[],svc:[],odo:0,odoD:'',carName:'Личное авто',carOdo:0,timerOn:false,autoPct:0,autoPlace:'Копилка',csv:[],plans:[],cf:[],bonuses:[],debts:[],rec:[],ledger:[],notes:[],gl:[],saves:[],branches:[],pin:'',salt:'',plen:4,entries:[]};
 var tg=window.Telegram&&window.Telegram.WebApp,cs=null;
 try{
   if(tg&&tg.initData){
@@ -593,6 +580,7 @@ function renderWeek(){
   $('week').innerHTML=h;
 }
 function render(){
+  parkWf();
   var T=totals(),inc=0,hrs=0,tf=0,to=0,tx=0,ts=0;
   S.entries.forEach(function(e){inc+=e.inc;hrs+=e.h;tf+=e.fuel;to+=e.oth;ts+=e.ins||0;tx+=e.inc*e.tax/100;});
   var bi=0;(S.bonuses||[]).forEach(function(b){if(b.got){bi+=b.amt;}});
@@ -616,9 +604,9 @@ function render(){
     '<div class="row"><span>В час грязными</span><b>'+(hrs?f((inc-bi)/hrs):'—')+'</b></div>'+
     '<div class="row"><span>В час чистыми</span><b class="'+(hrs?cls(t):'')+'">'+(hrs?f((t-bi*(1-S.tax/100))/hrs):'—')+'</b></div>'+
     '<div class="row"><span>Среднее чистыми за смену</span><b class="'+(n?cls(avg):'')+'">'+(n?f(avg):'—')+'</b></div>'+
-    '<div class="row"><span>Цель</span><b>'+f(S.goal)+' ('+Math.round(p)+'%)</b></div>'+
-    '<div class="row"><span>Осталось до цели</span><b>'+f(left)+'</b></div>'+
-    '<div class="row"><span>Смен до цели при таком темпе</span><b>'+(left===0&&n?'готово 🎉':(days?days:'—'))+'</b></div>';
+    (S.goal>0?'<div class="row"><span>Цель</span><b>'+f(S.goal)+' ('+Math.round(p)+'%)</b></div>':'')+
+    (S.goal>0?'<div class="row"><span>Осталось до цели</span><b>'+f(left)+'</b></div>':'')+
+    (S.goal>0?'<div class="row"><span>Смен до цели при таком темпе</span><b>'+(left===0&&n?'готово 🎉':(days?days:'—'))+'</b></div>':'');
   var wh='';
   T.W.slice().reverse().forEach(function(w){
     var pw=payFor(w.start),r=w.earn-pw;
@@ -739,7 +727,7 @@ $('add').onclick=function(){
     var q=byId(S.entries,edId);
     if(q>-1){var z=S.entries[q];edOld=z.d;z.d=e.d;z.h=e.h;z.inc=e.inc;z.fuel=e.fuel;z.oth=e.oth;z.ins=e.ins;z.cat=e.cat;z.km=e.km;z.l=e.l;z.iv=e.iv;saveEntry(z);}
     edId=null;$('add').textContent='Добавить смену';$('ecan').style.display='none';
-    $('fuel').value=0;$('oth').value=0;$('h').value=12;msg='Изменения сохранены ✔';
+    $('fuel').value=0;$('oth').value=0;$('h').value=0;msg='Изменения сохранены ✔';
   }else if(i>-1){
     var x=S.entries[i];
     x.h+=e.h;x.inc+=e.inc;x.fuel+=e.fuel;x.oth+=e.oth;x.ins=Math.max(x.ins||0,e.ins);
@@ -747,7 +735,7 @@ $('add').onclick=function(){
     if(e.oth&&e.cat){x.cat=e.cat;}
     saveEntry(x);msg='Добавлено к смене за эту дату ✔ (бензин и расходы сложились, страховка не дублируется)';
   }else{S.entries.push(e);saveEntry(e);msg='Смена записана ✔';}
-  $('inc').value='';$('km').value='';$('ltr').value='';$('insf').value=S.ins;$('ivs').innerHTML=ivRow();$('fuel').value=0;$('h').value=12;clearAuto();
+  $('inc').value='';$('km').value='';$('ltr').value='';$('insf').value=S.ins;$('ivs').innerHTML=ivRow();$('fuel').value=0;$('h').value=0;clearAuto();
   syncAuto(e.d);if(edOld){syncAuto(edOld);edOld=null;}
   preview();render();$('prev').textContent=msg;
 };
@@ -757,8 +745,27 @@ $('list').addEventListener('click',function(ev){
   var i=ev.target.getAttribute&&ev.target.getAttribute('data-i');
   if(i!==null&&i!==undefined){var rm=S.entries.splice(+i,1);removeEntries(rm);syncAuto(rm[0].d);render();}
 });
-$('clr').onclick=function(){
-  if(confirm('Удалить все смены?')){var all=S.entries;S.entries=[];removeEntries(all);render();}
+function wipe(kinds){
+  kinds.forEach(function(k){
+    var pf=P[k];
+    if(cs&&pf){S[k].forEach(function(o){cs.removeItem(pf+o.id,function(){});});}
+    S[k]=[];
+  });
+  if(!cs){lsSave();}
+}
+$('tgear').onclick=function(){show('taxiset');};
+function insChips(v){$('ins1').classList.toggle('on',!!v);$('ins0').classList.toggle('on',!v);}
+$('ins1').onclick=function(){$('insf').value=S.ins||0;insChips(1);preview();need();};
+$('ins0').onclick=function(){$('insf').value=0;insChips(0);preview();need();};
+$('cok').onclick=function(){
+  if($('ctxt').value.trim().toLowerCase()!=='удалить'){$('cmsg').textContent='Чтобы удалить, напиши в поле слово «удалить».';return;}
+  wipe(['entries','bonuses','wpay','fills','svc']);TM=null;tSave();
+  $('ctxt').value='';$('cmsg').textContent='Данные такси удалены.';render();renderTimer();
+};
+$('wok').onclick=function(){
+  if($('wtxt').value.trim().toLowerCase()!=='удалить'){$('wmsg').textContent='Чтобы удалить, напиши в поле слово «удалить».';return;}
+  wipe(Object.keys(P));TM=null;tSave();S.branches=[];ensureBranches();saveBranches();
+  $('wtxt').value='';$('wmsg').textContent='Все данные удалены.';render();renderTimer();
 };
 $('xl').onclick=function(){doExport('day');};
 $('xa').onclick=function(){doExport('all');};
@@ -771,8 +778,9 @@ function renderExtra(){
   var te=E.filter(function(e){return e.d===td;}),tn=0,th=0;
   te.forEach(function(e){tn+=net(e);th+=e.h;});
   if(te.length){tn-=rentDay();}
-  var h='<div class="mut">Сегодня</div><div class="big">'+(te.length?f(tn):'—')+'</div><div class="mut">за сегодня с долей аренды · цель дня '+f(S.dayGoal)+'</div>';
-  if(te.length&&S.dayGoal-tn<=0){h+='<div style="margin-top:8px"><b>Цель дня выполнена 🎉</b></div>';}
+  var h='<div class="mut">Сегодня</div><div class="big">'+(te.length?f(tn):'—')+'</div><div class="mut">за сегодня с долей аренды'+(S.dayGoal>0?' · цель дня '+f(S.dayGoal):'')+'</div>';
+  if(!(S.dayGoal>0)){}
+  else if(te.length&&S.dayGoal-tn<=0){h+='<div style="margin-top:8px"><b>Цель дня выполнена 🎉</b></div>';}
   else{
     var hl=Math.max(1,12-th),k=1-S.tax/100;
     var need=te.length?(S.dayGoal-tn)/k:(S.dayGoal+S.rent+num('fuel')+(S.ins||0))/k;
@@ -782,6 +790,7 @@ function renderExtra(){
     var dd=daysBetween(td,S.goalDate),lf=Math.max(0,S.goal-T.t);
     h+='<div class="mut" style="margin-top:6px">До '+dm(S.goalDate)+': '+(lf===0?'цель достигнута 🎉':(dd>0?dd+' дн., нужно '+f(lf/dd)+' чистыми в день':'срок вышел, не хватает '+f(lf)))+'</div>';
   }
+  if(!S.rent){h+='<div class="mut" style="margin-top:8px">Задай аренду, цели и бензин: ⚙️ в шапке такси.</div>';}
   $('today').innerHTML=h;
   var L=E.slice(-14),mx=1;
   L.forEach(function(e){mx=Math.max(mx,Math.abs(net(e)));});
@@ -799,7 +808,7 @@ function renderExtra(){
   $('cats').innerHTML=ck.length?ck.map(function(c){return rw(c,f(cm[c]));}).join(''):'<span class="mut">Пока нет</span>';
 }
 $('insd').addEventListener('input',function(){S.ins=num('insd');$('insf').value=S.ins;saveSettings();preview();render();});
-$('insf').addEventListener('input',function(){preview();need();});
+$('insf').addEventListener('input',function(){insChips(num('insf')>0?1:0);preview();need();});
 $('dg').addEventListener('input',function(){S.dayGoal=num('dg');saveSettings();render();});
 $('gd').addEventListener('input',function(){S.goalDate=$('gd').value;saveSettings();render();});
 $('bk').onclick=function(){copyText(JSON.stringify(S)).then(function(){sm('Копия скопирована ✔ Вставь в Заметки');}).catch(function(){sm('Не получилось скопировать');});};
@@ -845,7 +854,7 @@ var edId=null,edL=null,edD=null,TK='taxi_timer',TM=null;
 function startEdit(i){
   var e=S.entries[i];if(!e){return;}
   edId=e.id;
-  $('d').value=e.d;$('h').value=e.h;$('inc').value=e.inc;$('fuel').value=e.fuel;$('oth').value=e.oth||0;$('insf').value=e.ins||0;
+  $('d').value=e.d;$('h').value=e.h;$('inc').value=e.inc;$('fuel').value=e.fuel;$('oth').value=e.oth||0;$('insf').value=e.ins||0;insChips(e.ins>0?1:0);
   if(e.cat){$('cat').value=e.cat;}
   $('km').value=e.km||'';$('ltr').value=e.l||'';
   $('ivs').innerHTML='';
@@ -861,7 +870,7 @@ function startEdit(i){
 $('ecan').onclick=function(){
   edId=null;$('add').textContent='Добавить смену';$('ecan').style.display='none';
   $('inc').value='';$('km').value='';$('ltr').value='';$('ivs').innerHTML=ivRow();clearAuto();
-  $('fuel').value=0;$('oth').value=0;$('insf').value=S.ins;$('h').value=12;preview();
+  $('fuel').value=0;$('oth').value=0;$('insf').value=S.ins;$('h').value=0;preview();
 };
 $('lcan').onclick=function(){edL=null;$('ladd').textContent='Добавить';$('lcan').style.display='none';$('la').value='';$('ln').value='';};
 $('dcan').onclick=function(){edD=null;$('dadd').textContent='Добавить долг';$('dcan').style.display='none';$('dw').value='';$('da').value='';};
@@ -980,24 +989,45 @@ function renderCar(){
   });
   $('csl').innerHTML=h||'<span class="mut">Пока нет напоминаний</span>';
   /* заправки */
-  var tl=0,ta=0;S.cf.forEach(function(x){tl+=x.l;ta+=x.amt;});
+  var tl=0,ta=0,byT={},byS={};
+  S.cf.forEach(function(x){
+    tl+=x.l;ta+=x.amt;
+    var pr=x.pr||(x.l>0?x.amt/x.l:0);
+    if(x.t&&pr>0){var q=byT[x.t]||(byT[x.t]={s:0,n:0,min:1e9,max:0,last:0,ld:''});q.s+=pr;q.n++;q.min=Math.min(q.min,pr);q.max=Math.max(q.max,pr);if(x.d>=q.ld){q.ld=x.d;q.last=pr;}}
+    if(x.st&&x.l>0){var z=byS[x.st]||(byS[x.st]={a:0,l:0,n:0});z.a+=x.amt;z.l+=x.l;z.n++;}
+  });
   var W=S.cf.filter(function(x){return x.odo>0;}).sort(function(a,b){return a.odo-b.odo;}),sl=0,sk=0,sa=0;
   for(i=1;i<W.length;i++){var dk=W[i].odo-W[i-1].odo;if(dk>0){sl+=W[i].l;sk+=dk;sa+=W[i].amt;}}
-  $('cfs').innerHTML=S.cf.length?(rw('Заправлено',Math.round(tl*10)/10+' л на '+f(ta))+rw('Средняя цена',tl?(ta/tl).toFixed(1)+' ₽/л':'—')+rw('Расход',sk?(sl/sk*100).toFixed(1)+' л/100 км':'нужно 2 заправки с пробегом')+rw('Бензин на 1 км',sk?(sa/sk).toFixed(1)+' ₽':'—')):'<span class="mut">Пока нет заправок</span>';
+  var fr=S.cf.length?(rw('Заправлено',Math.round(tl*10)/10+' л на '+f(ta))+rw('Средняя цена',tl?(ta/tl).toFixed(1)+' ₽/л':'—')+rw('Расход',sk?(sl/sk*100).toFixed(1)+' л/100 км':'нужно 2 заправки с пробегом')+rw('Бензин на 1 км',sk?(sa/sk).toFixed(1)+' ₽':'—')):'<span class="mut">Пока нет заправок</span>';
+  var tr='',sr='';
+  Object.keys(byT).forEach(function(k){var q=byT[k];tr+=rw('Топливо '+k+': ср. '+(q.s/q.n).toFixed(1)+' ₽/л','мин '+q.min.toFixed(1)+' · макс '+q.max.toFixed(1)+' · последняя '+q.last.toFixed(1));});
+  var sn=Object.keys(byS).sort(function(a,b){return byS[a].a/byS[a].l-byS[b].a/byS[b].l;});
+  sn.forEach(function(k,ix){var z=byS[k];sr+=rw(badge(k)+esc(k)+(sn.length>1&&ix===0?' 🏆':''),(z.a/z.l).toFixed(1)+' ₽/л · раз: '+z.n);});
+  $('cfs').innerHTML=fr+(tr?'<div class="mut" style="margin-top:10px">Цены по топливу</div>'+tr:'')+(sr?'<div class="mut" style="margin-top:10px">Цены по заправкам (где дешевле)</div>'+sr:'');
+  $('cfst').innerHTML=STN.map(function(x){return '<button class="chip'+(cfS===x.n?' on':'')+'" data-st="'+esc(x.n)+'">'+badge(x.n)+esc(x.n)+'</button>';}).join('');
+  $('cftp').innerHTML=FT.map(function(x){return '<button class="chip'+(cfT===x?' on':'')+'" data-ft="'+x+'">'+x+'</button>';}).join('');
   h='';
   S.cf.slice().sort(function(a,b){return b.d>a.d?1:(b.d<a.d?-1:b.id-a.id);}).slice(0,30).forEach(function(x){
-    h+='<div class="e"><div><b>'+dm(x.d)+'</b> <span class="mut">'+x.l+' л'+(x.odo?' · '+Math.round(x.odo)+' км':'')+'</span></div><div><b>'+f(x.amt)+'</b> <button class="s" data-fx="'+x.id+'">✕</button></div></div>';
+    var pr=x.pr||(x.l>0?Math.round(x.amt/x.l*100)/100:0);
+    h+='<div class="e"><div>'+(x.st?badge(x.st):'')+'<b>'+dm(x.d)+'</b> <span class="mut">'+(x.t?x.t+' · ':'')+x.l+' л'+(pr?' · '+pr+' ₽/л':'')+(x.odo?' · '+Math.round(x.odo)+' км':'')+'</span></div><div><b>'+f(x.amt)+'</b> <button class="s" data-fx="'+x.id+'">✕</button></div></div>';
   });
   $('cfx').innerHTML=h||'<span class="mut">Пока пусто</span>';
   /* планы */
-  h='';var pt=0;
-  S.plans.forEach(function(p){if(!p.done){pt+=p.cost;}});
-  var dhd=false;
-  S.plans.slice().sort(function(a,b){return a.done-b.done||b.id-a.id;}).forEach(function(p){
-    if(p.done&&!dhd){dhd=true;h+='<h2 style="margin:12px 4px 8px">Выполнено</h2>';}
-    h+='<div class="c"><div style="display:flex;justify-content:space-between;align-items:center"><b'+(p.done?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(p.name)+'</b><span>'+(p.cost?f(p.cost):'')+'</span></div><div style="margin-top:6px"><button class="s" data-pd="'+p.id+'">'+(p.done?'↩ Вернуть':'✔ Сделано')+'</button><button class="s" data-px="'+p.id+'">✕</button></div></div>';
-  });
-  $('cpl').innerHTML=(pt?'<div class="mut" style="margin:0 4px 8px">В плане примерно: '+f(pt)+'</div>':'')+(h||'<div class="mut">План пуст</div>');
+  var AP=S.plans.filter(function(p){return !p.done;}),DP=S.plans.filter(function(p){return p.done;}),pt=0;
+  AP.forEach(function(p){pt+=p.cost||0;});
+  $('cptabs').innerHTML='<button class="chip'+(pTab==='a'?' on':'')+'" data-pt="a">Активные ('+AP.length+')</button><button class="chip'+(pTab==='d'?' on':'')+'" data-pt="d">Выполнено ('+DP.length+')</button>';
+  $('cpform').style.display=pTab==='a'?'block':'none';
+  h='';
+  if(pTab==='a'){
+    AP.slice().reverse().forEach(function(p){
+      h+='<div class="c" id="pc'+p.id+'"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+esc(p.name)+'</b><span>'+(p.cost?f(p.cost):'')+'</span></div><div style="margin-top:6px"><button class="s" data-pd="'+p.id+'">✔ Выполнено</button><button class="s" data-px="'+p.id+'">✕</button></div></div>';
+    });
+  }else{
+    DP.slice().sort(function(a,b){return (b.doneD||'')>(a.doneD||'')?1:-1;}).forEach(function(p){
+      h+='<div class="c"><div style="display:flex;justify-content:space-between;align-items:center"><b style="text-decoration:line-through;opacity:.7">'+esc(p.name)+'</b><span>'+(p.cost?f(p.cost):'')+'</span></div><div class="mut">выполнено'+(p.doneD?' '+dm(p.doneD):'')+'</div><div style="margin-top:6px"><button class="s" data-pu="'+p.id+'">↩ Вернуть в активные</button><button class="s" data-px="'+p.id+'">✕</button></div></div>';
+    });
+  }
+  $('cpl').innerHTML=(pTab==='a'&&pt?'<div class="mut" style="margin:0 4px 8px">В плане примерно: '+f(pt)+'</div>':'')+(h||'<div class="mut">'+(pTab==='a'?'План пуст':'Пока ничего не выполнено')+'</div>');
 }
 $('cob').onclick=function(){
   S.carName=$('cn').value.trim()||'Личное авто';
@@ -1034,13 +1064,22 @@ $('csl').addEventListener('click',function(e){
   if(x!==null){var j=byId(S.csv,x);if(j>-1){cDel('k',S.csv.splice(j,1)[0]);}}
   render();renderCar();
 });
+function fsync(src){
+  var l=num('cfl'),p=num('cfp'),a=num('cfa');
+  if(src==='a'){if(l>0&&a>0){$('cfp').value=Math.round(a/l*100)/100;}}
+  else if(l>0&&p>0){$('cfa').value=Math.round(l*p*100)/100;}
+}
+['cfl','cfp'].forEach(function(id){$(id).addEventListener('input',function(){fsync('lp');});});
+$('cfa').addEventListener('input',function(){fsync('a');});
+$('cfst').addEventListener('click',function(e){var v=e.target.closest('[data-st]');if(v){var n=v.getAttribute('data-st');cfS=cfS===n?'':n;renderCar();}});
+$('cftp').addEventListener('click',function(e){var v=e.target.getAttribute('data-ft');if(v){cfT=cfT===v?'':v;renderCar();}});
 $('cfadd').onclick=function(){
-  var a=num('cfa');if(!a){return;}
-  var o=num('cfo'),fl={id:Date.now(),d:$('cfd').value||today(),l:num('cfl'),amt:a,odo:o};
-  var le={id:Date.now()+1,b:'car',d:fl.d,amt:a,n:'Бензин',fl:fl.id};
+  var l=num('cfl'),p=num('cfp'),a=num('cfa')||(l>0&&p>0?Math.round(l*p):0);if(!a){return;}
+  var o=num('cfo'),fl={id:Date.now(),d:$('cfd').value||today(),l:l,amt:a,odo:o,t:cfT,st:cfS,pr:p||(l>0?Math.round(a/l*100)/100:0)};
+  var le={id:Date.now()+1,b:'car',d:fl.d,amt:a,n:'Бензин'+(cfT?' '+cfT:''),fl:fl.id};
   S.cf.push(fl);cSave('q',fl);S.ledger.push(le);cSave('l',le);
   if(o>(S.carOdo||0)){S.carOdo=o;saveSettings();}
-  $('cfl').value='';$('cfa').value='';render();renderCar();
+  $('cfl').value='';$('cfa').value='';$('cfp').value='';render();renderCar();
 };
 $('cfx').addEventListener('click',function(e){
   var id=e.target.getAttribute('data-fx');if(id===null){return;}
@@ -1051,16 +1090,23 @@ $('cpadd').onclick=function(){
   var p={id:Date.now(),name:nm,cost:num('cpc'),done:0};
   S.plans.push(p);cSave('p',p);$('cpn').value='';$('cpc').value='';renderCar();
 };
+$('cptabs').addEventListener('click',function(e){var t=e.target.getAttribute('data-pt');if(t){pTab=t;renderCar();}});
 $('cpl').addEventListener('click',function(e){
-  var d=e.target.getAttribute('data-pd'),x=e.target.getAttribute('data-px');
+  var d=e.target.getAttribute('data-pd'),u=e.target.getAttribute('data-pu'),x=e.target.getAttribute('data-px');
   if(d!==null){
     var i=byId(S.plans,d);if(i<0){return;}
-    var p=S.plans[i];p.done=p.done?0:1;cSave('p',p);
-    if(p.done&&p.cost>0){var le={id:Date.now(),b:'car',d:today(),amt:p.cost,n:p.name,pl:p.id};S.ledger.push(le);cSave('l',le);}
-    if(!p.done){S.ledger=S.ledger.filter(function(y){if(String(y.pl)===String(p.id)){cDel('l',y);return false;}return true;});}
+    var p=S.plans[i],c=$('pc'+d);if(c){c.classList.add('dn');}
+    p.done=1;p.doneD=today();cSave('p',p);
+    if(p.cost>0){var le={id:Date.now(),b:'car',d:today(),amt:p.cost,n:p.name,pl:p.id};S.ledger.push(le);cSave('l',le);}
+    setTimeout(function(){render();renderCar();},600);
+  }
+  if(u!==null){
+    var j=byId(S.plans,u);if(j<0){return;}
+    var q=S.plans[j];q.done=0;q.doneD='';cSave('p',q);
+    S.ledger=S.ledger.filter(function(y){if(String(y.pl)===String(q.id)){cDel('l',y);return false;}return true;});
     render();renderCar();
   }
-  if(x!==null){var j=byId(S.plans,x);if(j>-1){cDel('p',S.plans.splice(j,1)[0]);renderCar();}}
+  if(x!==null){var k=byId(S.plans,x);if(k>-1){cDel('p',S.plans.splice(k,1)[0]);render();renderCar();}}
 });
 
 /* ---------- аналитика, копилка, быстрая строка ---------- */
@@ -1147,7 +1193,8 @@ function renderFc(){
   var rem=Math.max(0,6-idx+(days[td]?0:1)),endW=curE+rem*(sw/7)*avg-payFor(cur);
   var T=totals(),left=Math.max(0,S.goal-T.t);
   var h=rw('Твой темп','≈ '+sw.toFixed(1)+' дня в неделю по '+f(avg))+rw('К концу этой недели',(endW>=0?'+':'−')+f(Math.abs(endW))+' после аренды')+rw('Неделя в среднем',(wp>=0?'+':'−')+f(Math.abs(wp)))+rw('Месяц (≈4,3 нед.)',(wp>=0?'+':'−')+f(Math.abs(wp*4.3)));
-  if(left===0){h+=rw('Цель такси','достигнута 🎉');}
+  if(!(S.goal>0)){}
+  else if(left===0){h+=rw('Цель такси','достигнута 🎉');}
   else if(wp>0){h+=rw('Цель '+f(S.goal)+' (чистыми)','≈ '+dm(addDays(td,Math.ceil(left/wp*7))));}
   else{h+='<div class="mut" style="margin-top:6px">При таком темпе неделя уходит в минус после аренды, цель не собрать.</div>';}
   $('fc').innerHTML=h+'<div class="mut" style="margin-top:6px">Считается по последним 14 дням: средняя прибыль смены после бензина, число смен в неделю и аренда.</div>';
@@ -1201,14 +1248,17 @@ function renderInsights(){renderAdvice();renderFc();renderRecs();renderCmp();ren
 
 /* ---------- оплата недель ---------- */
 var wfCur=null;
-function openWf(st){
+function parkWf(){var w=$('wf'),h=$('wfh');if(w&&h&&w.parentNode!==h){h.appendChild(w);w.style.display='none';}}
+function openWf(st,an){
   wfCur=st;var p=wpFor(st);
   $('wm').value=p?p.mode:'w';$('wv').value=p&&p.val?p.val:'';
   $('wfl').textContent=wkLabel(st)+' · сейчас: аренда '+f(payFor(st))+' ('+wpTxt(st)+')';
-  $('wf').style.display='block';$('wf').scrollIntoView({behavior:'smooth',block:'center'});
+  var host=an&&an.closest?(an.closest('.e')||an.parentNode):null;
+  if(host&&host.parentNode){host.parentNode.insertBefore($('wf'),host.nextSibling);}
+  $('wf').style.display='block';
 }
-$('taxi').addEventListener('click',function(e){var st=e.target.getAttribute&&e.target.getAttribute('data-wk');if(st){openWf(st);}});
-$('wcan').onclick=function(){$('wf').style.display='none';wfCur=null;};
+$('taxi').addEventListener('click',function(e){var st=e.target.getAttribute&&e.target.getAttribute('data-wk');if(st){openWf(st,e.target);}});
+$('wcan').onclick=function(){$('wf').style.display='none';wfCur=null;parkWf();};
 $('wsave').onclick=function(){
   if(!wfCur){return;}
   var id=Number(wfCur.replace(/-/g,'')),r={id:id,start:wfCur,mode:$('wm').value,val:num('wv')},i=byId(S.wpay,id);
@@ -1268,15 +1318,18 @@ $('qc').addEventListener('click',function(e){
 });
 
 /* ---------- бензин ---------- */
+var STN=[{n:'Лукойл',c:'#e4002b',t:'#fff',i:'ЛК'},{n:'Роснефть',c:'#ffd100',t:'#111',i:'РН'},{n:'Газпромнефть',c:'#0072ce',t:'#fff',i:'ГПН'},{n:'Татнефть',c:'#00a651',t:'#fff',i:'ТН'},{n:'Башнефть',c:'#00843d',t:'#fff',i:'БН'},{n:'Нефтьмагистраль',c:'#f26522',t:'#fff',i:'НМ'},{n:'Трасса',c:'#6b7280',t:'#fff',i:'Т'},{n:'Другая',c:'#9ca3af',t:'#111',i:'…'}];
+var FT=['92','95','95+','98','100','ДТ'],cfS='',cfT='',pTab='a';
+function badge(n){for(var i=0;i<STN.length;i++){if(STN[i].n===n){return '<span class="bd" style="background:'+STN[i].c+';color:'+STN[i].t+'">'+STN[i].i+'</span>';}}return '';}
 function renderFills(){
   var h='';
   S.fills.slice().sort(function(a,b){return b.d>a.d?1:(b.d<a.d?-1:b.id-a.id);}).slice(0,8).forEach(function(x){
-    h+='<div class="e"><div><b>'+dm(x.d)+'</b></div><div><b>'+f(x.amt)+'</b> <button class="s" data-f="'+x.id+'">✕</button></div></div>';
+    h+='<div class="e"><div>'+(x.st?badge(x.st):'')+'<b>'+dm(x.d)+'</b> <span class="mut">'+(x.t?x.t+' · ':'')+(x.pr?x.pr+' ₽/л':'')+'</span></div><div><b>'+f(x.amt)+'</b> <button class="s" data-f="'+x.id+'">✕</button></div></div>';
   });
   $('fl').innerHTML=h||'<span class="mut">Заправок пока нет</span>';
 }
 $('km').addEventListener('input',function(){
-  showAuto('ak',false);showAuto('af',false);autoFuel();
+  showAuto('af',false);autoFuel();
   preview();need();
 });
 ['cons','fp'].forEach(function(id){
@@ -1284,8 +1337,10 @@ $('km').addEventListener('input',function(){
 });
 $('fadd').onclick=function(){
   if(!num('fa')){return;}
-  var x={id:Date.now(),d:$('fd').value||today(),amt:num('fa')};
-  S.fills.push(x);cSave('f',x);$('fa').value='';render();
+  var x={id:Date.now(),d:$('fd').value||today(),amt:num('fa'),st:$('fts').value,t:$('ftt').value,pr:num('fpr')};
+  S.fills.push(x);cSave('f',x);
+  if(x.pr>0){S.fp=x.pr;$('fp').value=x.pr;saveSettings();}
+  $('fa').value='';$('fpr').value='';render();
 };
 $('fl').addEventListener('click',function(e){
   var id=e.target.getAttribute('data-f');if(id===null){return;}
@@ -1305,14 +1360,16 @@ function getIv(){
   return out;
 }
 function showAuto(id,on){$(id).style.display=on?'inline-block':'none';}
-function clearAuto(){['ah','ai','ak','af'].forEach(function(id){showAuto(id,false);});}
+function clearAuto(){['ai','af'].forEach(function(id){showAuto(id,false);});$('ivsum').textContent='';insChips(S.ins>0?1:0);}
 function autoFuel(){if(S.cons>0&&S.fp>0&&num('km')>0){$('fuel').value=Math.round(num('km')*S.cons/100*S.fp);showAuto('af',true);}}
 function syncIv(){
-  var L=getIv();if(!L.length){return;}
+  var L=getIv();
+  if(!L.length){$('h').value=0;$('ivsum').textContent='';return;}
   var h=0,i=0,k=0;L.forEach(function(x){h+=dur(x.a,x.b);i+=x.inc;k+=x.km||0;});
-  $('h').value=Math.round(h*100)/100;showAuto('ah',true);
+  $('h').value=Math.round(h*100)/100;
   $('inc').value=i||'';showAuto('ai',i>0);
-  if(k>0){$('km').value=Math.round(k*10)/10;showAuto('ak',true);autoFuel();}
+  if(k>0){$('km').value=Math.round(k*10)/10;autoFuel();}else{$('km').value='';}
+  $('ivsum').textContent='Итого за день: '+(Math.round(h*10)/10)+' ч'+(k>0?' · '+Math.round(k*10)/10+' км':'')+(i>0?' · доход '+f(i):'');
   preview();need();
 }
 $('ivs').innerHTML=ivRow();
@@ -1362,7 +1419,7 @@ function renderTimes(){
 }
 
 /* ---------- ветки, расходы, доходы ---------- */
-var VIEWS=['home','taxi','ledger','notes','goals','saves','months','debts','settings','car'];
+var VIEWS=['home','taxi','taxiset','ledger','notes','goals','saves','months','debts','settings','car'];
 var QE=['Продукты','Бензин','Кафе','Связь','Подписки','Дом','Одежда','Здоровье','Транспорт','Другое'];
 var QI=['Подработка','Продажа','Подарок','Возврат долга','Кэшбэк','Другое'];
 var SQ=['Наличные','Карта','Вклад','Накопительный счёт','Сейф','Копилка','Другое'];
@@ -1370,7 +1427,7 @@ var MN=['Январь','Февраль','Март','Апрель','Май','Ию
 var curB=null,qsel='',mY=today().slice(0,7),unl=false,buf='',hid=0;
 function show(v,cls){
   VIEWS.forEach(function(x){$(x).style.display=x===v?'block':'none';});
-  document.body.className=cls||(v==='taxi'?'t':'');
+  document.body.className=cls||((v==='taxi'||v==='taxiset')?'t':'');
   window.scrollTo(0,0);
 }
 function ensureBranches(){
@@ -1503,7 +1560,8 @@ function openView(v){
 function byId(arr,id){for(var i=0;i<arr.length;i++){if(String(arr[i].id)===String(id)){return i;}}return -1;}
 document.addEventListener('click',function(e){
   var t=e.target;if(!t.closest){return;}
-  if(t.getAttribute('data-back')){show('home');}
+  var bk=t.getAttribute('data-back');if(bk){show(bk==='taxi'?'taxi':'home');}
+  var ah=t.closest('h2');if(ah&&ah.parentNode&&ah.parentNode.classList.contains('acc')){ah.parentNode.classList.toggle('closed');}
 });
 $('brs').addEventListener('click',function(e){
   var c=e.target.closest('[data-o]');if(!c){return;}
@@ -1646,14 +1704,14 @@ var SCH={
  wpay:['Оплата недель',[['id','ID'],['start','Неделя с'],['mode','Режим (w/d/c/0)'],['val','Значение']]],
  csv:['Авто: ТО',[['id','ID'],['name','Название'],['every','Каждые, км'],['at','Сделано на, км'],['atD','Дата']]],
  plans:['Авто: планы',[['id','ID'],['name','Название'],['cost','Оценка, ₽'],['done','Сделано']]],
- cf:['Авто: заправки',[['id','ID'],['d','Дата'],['l','Литров'],['amt','Сумма'],['odo','Пробег']]],
+ cf:['Авто: заправки',[['id','ID'],['d','Дата'],['l','Литров'],['amt','Сумма'],['odo','Пробег'],['st','Заправка'],['t','Топливо'],['pr','Цена ₽/л']]],
  svc:['Обслуживание',[['id','ID'],['name','Название'],['every','Каждые, км'],['at','Сделано на, км'],['atD','Дата']]],
- fills:['Заправки',[['id','ID'],['d','Дата'],['amt','Сумма']]],
+ fills:['Заправки',[['id','ID'],['d','Дата'],['amt','Сумма'],['st','Заправка'],['t','Топливо'],['pr','Цена ₽/л']]],
  rec:['Регулярные',[['id','ID'],['name','Название'],['amt','Сумма'],['day','День месяца'],['b','Ветка (id)'],['start','Старт'],['last','Последний месяц']]],
  branches:['Ветки',[['id','ID'],['name','Название'],['icon','Значок'],['kind','Тип (in/out)'],['quick','Быстрые кнопки (через ;)'],['builtin','Встроенная']]]
 };
 var SETK=[['rent','Аренда в день'],['tax','Налог, %'],['goal','Цель такси, ₽'],['payDow','День оплаты (0=Вс)'],['dayGoal','Цель на день'],['goalDate','Цель к дате'],['ins','Страховка в день'],['cons','Расход, л/100 км'],['fp','Цена бензина, ₽/л'],['odo','Пробег авто, км'],['odoD','Дата пробега'],['carName','Название личного авто'],['carOdo','Пробег личного авто'],['timerOn','Таймер смены (1=вкл)'],['autoPct','Авто-копилка, %'],['autoPlace','Куда откладывать']];
-var NUMK={val:1,cost:1,odo:1,every:1,at:1,day:1,h:1,inc:1,fuel:1,oth:1,ins:1,tax:1,rent:1,km:1,l:1,amt:1,target:1,saved:1},DATK={d:1,from:1,to:1,got:1,date:1,start:1,atD:1,doneD:1};
+var NUMK={pr:1,val:1,cost:1,odo:1,every:1,at:1,day:1,h:1,inc:1,fuel:1,oth:1,ins:1,tax:1,rent:1,km:1,l:1,amt:1,target:1,saved:1},DATK={d:1,from:1,to:1,got:1,date:1,start:1,atD:1,doneD:1};
 function addSheet(wb,name,rows){
   var ws=XLSX.utils.aoa_to_sheet(rows),w=[],n=0;
   rows.forEach(function(r){n=Math.max(n,r.length);});for(var i=0;i<n;i++){w.push({wch:i===0&&name==='Сводка'?24:18});}
@@ -1837,7 +1895,7 @@ function start(){
   $('rent').value=S.rent;$('tax').value=S.tax;$('goal').value=S.goal;$('pdow').value=String(S.payDow);$('hook').value=S.hook||'';$('insd').value=S.ins;$('apct').value=S.autoPct||0;$('aplace').value=S.autoPlace||'Копилка';$('cons').value=S.cons;$('fp').value=S.fp;$('fd').value=today();$('od').value=Math.round(curOdo())||'';$('insf').value=S.ins;$('bf').value=today();$('skey').value=skey();$('dg').value=S.dayGoal;$('gd').value=S.goalDate||'';
   $('d').value=today();
   $('mode').textContent=cs?'Данные хранятся в твоём аккаунте Telegram':(syncOn()?'☁️ Синхронизация включена':'Данные хранятся только на этом телефоне');
-  ensureBranches();genRecurring();applyTimer();render();preview();
+  ensureBranches();genRecurring();applyTimer();render();preview();insChips(S.ins>0?1:0);
   if(S.pin&&!unl){lockNow();$('lm').textContent='Введи PIN';}else{unlock();}
 }
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){});}
