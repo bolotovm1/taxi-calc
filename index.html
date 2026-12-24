@@ -106,13 +106,14 @@ input::-webkit-date-and-time-value{text-align:left}
 .ss:first-of-type{border-top:0}
 .sub{font-size:14px;margin:0 0 8px;font-weight:700}
 .bd{display:inline-flex;width:22px;height:22px;min-width:22px;border-radius:50%;align-items:center;justify-content:center;font-size:9px;font-weight:800;margin-right:6px;vertical-align:middle}
+.hs .big,.hs .hero b,.hs .row b,.hs .e b,.hs .cb span{filter:blur(7px)}
 </style>
 </head>
 <body>
 <div class="w">
 <div class="mut" id="mode" style="margin-bottom:6px"></div>
 <div id="home">
-<div style="display:flex;justify-content:space-between;align-items:center"><h1>📒 Мой дневник</h1><button class="s" id="gear" style="font-size:28px;padding:4px 8px">⚙️</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><h1>📒 Мой дневник</h1><span><button class="s" id="eye" style="font-size:26px;padding:4px 8px">👁</button><button class="s" id="gear" style="font-size:28px;padding:4px 8px">⚙️</button></span></div>
 <div class="hero" id="hh"></div>
 <button id="qb" class="o">⚡ Быстрая запись</button>
 <div class="c" id="qf" style="display:none"><h2>⚡ Быстрая запись</h2>
@@ -134,6 +135,7 @@ input::-webkit-date-and-time-value{text-align:left}
 <button class="tile" data-v="goals">🎯<br>Цели</button>
 <button class="tile" data-v="saves">💼<br>Отложенные</button>
 <button class="tile" data-v="months">📊<br>По месяцам</button>
+<button class="tile" data-v="search">🔍<br>Поиск</button>
 </div>
 
 </div>
@@ -157,6 +159,7 @@ input::-webkit-date-and-time-value{text-align:left}
 <div><label>Прочее, ₽</label><input id="oth" type="number" inputmode="decimal" value="0"></div>
 </div>
 <div style="margin-top:10px"><label>Категория прочего</label><select id="cat"><option>Мойка</option><option>Масло и ТО</option><option>Ремонт</option><option>Штраф</option><option>Другое</option></select></div>
+<div style="margin-top:10px"><label>Условия дня</label><div class="chips" id="cndc" style="margin:4px 0 0"></div></div>
 <div class="chips" style="margin:10px 0 0"><button class="chip on" id="ins1" type="button">Купил страховку на сутки</button><button class="chip" id="ins0" type="button">Уже действует (0 ₽)</button></div>
 <div class="mut">Страховка действует 24 часа: за сутки её записывают один раз. Если купил раньше и она ещё действует, нажми «Уже действует».</div>
 <input id="h" type="hidden" value="0"><input id="km" type="hidden"><input id="ltr" type="hidden">
@@ -206,7 +209,7 @@ input::-webkit-date-and-time-value{text-align:left}
 <div class="c acc closed"><h2>🚕 Смены</h2><div id="list" class="mut">Пока пусто</div></div>
 <div class="c acc closed"><h2>⛽ Бензин, заправки и расходы</h2><div class="ss"><h3 class="sub">⛽ Бензин и пробег</h3><div id="fuelst"></div></div><div class="ss"><h3 class="sub">⛽ Заправки</h3><div id="fl"></div>
 <div class="g" style="margin-top:8px"><div><label>Заправил на, ₽</label><input id="fa" type="number" inputmode="decimal"></div><div><label>Дата</label><input id="fd" type="date"></div></div>
-<div class="g" style="margin-top:10px"><div><label>Заправка</label><select id="fts"><option value="">—</option><option>Лукойл</option><option>Роснефть</option><option>Газпромнефть</option><option>Татнефть</option><option>Башнефть</option><option>Нефтьмагистраль</option><option>Трасса</option><option>Другая</option></select></div><div><label>Топливо</label><select id="ftt"><option value="">—</option><option>92</option><option>95</option><option>95+</option><option>98</option><option>100</option><option>ДТ</option></select></div></div>
+<div class="g" style="margin-top:10px"><div><label>Заправка</label><select id="fts"><option value="">—</option><option>Лукойл</option><option>Роснефть</option><option>Газпромнефть</option><option>Татнефть</option><option>Нефтьмагистраль</option><option>Матрешка</option><option>Терминал</option><option>Другая</option></select></div><div><label>Топливо</label><select id="ftt"><option value="">—</option><option>92</option><option>95</option><option>95+</option><option>98</option><option>100</option><option>ДТ</option></select></div></div>
 <div style="margin-top:10px"><label>Цена, ₽/л (необязательно)</label><input id="fpr" type="number" inputmode="decimal"></div>
 <button id="fadd">Записать заправку</button>
 <div class="mut" style="margin-top:6px">Бензин в расходах считается по пробегу, заправки нужны, чтобы видеть остаток. Цена из заправки подставится в настройки бензина.</div></div><div class="ss"><h3 class="sub">🧾 Прочие расходы</h3><div id="cats"></div></div></div>
@@ -217,7 +220,8 @@ input::-webkit-date-and-time-value{text-align:left}
 <div class="g" style="margin-top:10px"><div><label>Что делать</label><input id="vn" type="text" placeholder="Замена масла"></div><div><label>Каждые, км</label><input id="ve" type="number" inputmode="decimal" placeholder="10000"></div></div>
 <div style="margin-top:10px"><label>Сделано на пробеге, км (пусто = сейчас)</label><input id="vd" type="number" inputmode="decimal"></div>
 <button id="vadd">Добавить напоминание</button></div>
-<div class="c acc closed"><h2>📊 Аналитика</h2><div class="ss"><h3 class="sub">💡 Совет на сегодня</h3><div id="adv"></div></div><div class="ss"><h3 class="sub">🔮 Прогноз</h3><div id="fc"></div></div><div class="ss"><h3 class="sub">📈 График по сменам</h3><div class="ch" id="chart"></div></div><div class="ss"><h3 class="sub">⏱ Лучшее время (доход в час)</h3><div id="parts"></div></div><div class="ss"><h3 class="sub">🏆 Рекорды и серии</h3><div id="recs"></div></div><div class="ss"><h3 class="sub">⚖️ Эта неделя и прошлая</h3><div id="cmp"></div></div><div class="ss"><h3 class="sub">🗓 Календарь смен</h3>
+<div class="c acc closed"><h2>📊 Аналитика</h2><div class="ss"><h3 class="sub">💡 Совет на сегодня</h3><div id="adv"></div></div><div class="ss"><h3 class="sub">🔮 Прогноз</h3><div id="fc"></div></div><div class="ss"><h3 class="sub">📈 График по сменам</h3><div class="ch" id="chart"></div></div><div class="ss"><h3 class="sub">⏱ Лучшее время (доход в час)</h3><div id="parts"></div></div>
+<div class="ss"><h3 class="sub">🌦 Влияние условий</h3><div id="condan"></div></div><div class="ss"><h3 class="sub">🏆 Рекорды и серии</h3><div id="recs"></div></div><div class="ss"><h3 class="sub">⚖️ Эта неделя и прошлая</h3><div id="cmp"></div></div><div class="ss"><h3 class="sub">🗓 Календарь смен</h3>
 <div style="display:flex;justify-content:space-between;align-items:center"><button class="s" id="cpv" style="font-size:22px">‹</button><b id="cm"></b><button class="s" id="cnx" style="font-size:22px">›</button></div>
 <div class="cgrid" id="cg"></div>
 <div class="mut" id="ci" style="margin-top:8px">Нажми на день, чтобы увидеть детали. Зелёный: прибыль, красный: убыток.</div></div></div>
@@ -234,6 +238,9 @@ input::-webkit-date-and-time-value{text-align:left}
 <button id="ladd">Добавить</button>
 </div>
 <div class="c"><h2>Записи</h2><div id="ll"></div><button class="s" id="lcan" style="display:none">Отменить изменение</button></div>
+<div class="c" id="limc" style="display:none"><h2>📏 Лимиты на месяц</h2><div id="liml"></div>
+<div class="g" style="margin-top:10px"><div><label>Категория</label><select id="limcat"></select></div><div><label>Лимит, ₽</label><input id="lima" type="number" inputmode="decimal"></div></div>
+<button id="limadd">Добавить лимит</button></div>
 <div class="c"><h2>🔁 Регулярные</h2><div id="rl"></div>
 <div class="g" style="margin-top:8px"><div><label>Название</label><input id="rn" type="text" placeholder="Связь"></div><div><label>Сумма, ₽</label><input id="ra" type="number" inputmode="decimal"></div></div>
 <div style="margin-top:10px"><label>День месяца (1–31)</label><input id="rd" type="number" inputmode="numeric" value="1"></div>
@@ -268,6 +275,11 @@ input::-webkit-date-and-time-value{text-align:left}
 <div class="chips" id="sq"></div>
 <div class="g"><div><label>Где хранится</label><input id="sp" type="text"></div><div><label>Сумма, ₽</label><input id="sa" type="number" inputmode="decimal"></div></div>
 <div class="g" style="margin-top:10px"><button id="sin" style="margin:0">➕ Положить</button><button id="sout" class="o" style="margin:0">➖ Снять</button></div></div>
+<div class="c"><h2>🔄 Перевод между местами</h2>
+<div class="g"><div><label>Откуда</label><select id="tfrom"></select></div><div><label>Куда</label><input id="tto" type="text" list="tlist" placeholder="Наличные"></div></div>
+<datalist id="tlist"></datalist>
+<div style="margin-top:10px"><label>Сумма, ₽</label><input id="tamt" type="number" inputmode="decimal"></div>
+<button id="tgo2">Перевести</button><div class="mut" id="tmsg" style="margin-top:6px"></div></div>
 <div class="c"><h2>Где лежат деньги</h2><div id="sb"></div></div>
 <div class="c"><h2>История</h2><div id="sl"></div></div>
 </div>
@@ -277,6 +289,7 @@ input::-webkit-date-and-time-value{text-align:left}
 <h1>📊 По месяцам</h1>
 <div class="c" style="display:flex;justify-content:space-between;align-items:center"><button class="s" id="mp" style="font-size:22px">‹</button><b id="mm"></b><button class="s" id="mn" style="font-size:22px">›</button></div>
 <div class="c" id="ms"></div>
+<div class="c"><h2>Расходы по категориям</h2><div id="mcat"></div></div>
 <div class="c"><h2>Прибыль по месяцам</h2><div class="ch" id="mc"></div></div>
 </div>
 
@@ -290,6 +303,15 @@ input::-webkit-date-and-time-value{text-align:left}
 <button id="dadd">Добавить долг</button>
 <button class="s" id="dcan" style="display:none">Отменить изменение</button></div>
 <div id="dl"></div>
+</div>
+
+<div id="search" class="view">
+<button class="s" data-back="1">← Дневник</button>
+<h1>🔍 Поиск</h1>
+<div class="c"><input id="sq1" type="text" placeholder="Что ищем: кафе, колодки, Иван, снег…">
+<div class="g" style="margin-top:10px"><div><label>Где</label><select id="sf"><option value="all">Везде</option><option value="led">Доходы и расходы</option><option value="taxi">Смены такси</option><option value="debt">Долги</option><option value="save">Отложенные</option><option value="note">Заметки</option><option value="goal">Цели</option></select></div>
+<div><label>За период</label><select id="sp1"><option value="all">Всё время</option><option value="m">Этот месяц</option><option value="30">30 дней</option><option value="7">7 дней</option></select></div></div></div>
+<div class="c"><div id="sr"></div></div>
 </div>
 
 <div id="car" class="view">
@@ -323,6 +345,7 @@ input::-webkit-date-and-time-value{text-align:left}
 <div class="g"><div><label>Дата</label><input id="cfd" type="date"></div><div><label>Пробег, км</label><input id="cfo" type="number" inputmode="decimal"></div><div><label>Литров</label><input id="cfl" type="number" inputmode="decimal"></div><div><label>Цена, ₽/л</label><input id="cfp" type="number" inputmode="decimal"></div></div>
 <div style="margin-top:10px"><label>Сумма, ₽ (считается из литров и цены)</label><input id="cfa" type="number" inputmode="decimal"></div>
 <div class="mut" style="margin-top:6px">Расход считается между заправками до полного бака, для него нужны пробег и литры.</div>
+<div class="mut" id="cfm" style="margin-top:6px"></div>
 <button id="cfadd">Записать заправку</button></div>
 <div class="c"><h2>Бензин и цены</h2><div id="cfs"></div></div>
 <div class="c"><h2>Заправки</h2><div id="cfx"></div></div>
@@ -407,7 +430,7 @@ input::-webkit-date-and-time-value{text-align:left}
 <div id="lock"><div style="font-size:22px;font-weight:700">🔒 Дневник</div><div class="mut" id="lm">Загрузка…</div><div class="dots" id="dots"></div><div class="pad" id="pad"></div></div>
 <button id="kb">Готово</button>
 <script>
-var VER='2026-12-22o';
+var VER='2026-12-22q';
 (function(){
   try{
     fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
@@ -420,7 +443,7 @@ var VER='2026-12-22o';
   }catch(e){}
 })();
 var K='taxi_calc_v1';
-var S={rent:0,tax:0,goal:0,payDow:1,hook:'',dayGoal:0,goalDate:'',ins:0,cons:0,fp:0,fills:[],wpay:[],svc:[],odo:0,odoD:'',carName:'Личное авто',carOdo:0,timerOn:false,autoPct:0,autoPlace:'Копилка',csv:[],plans:[],cf:[],bonuses:[],debts:[],rec:[],ledger:[],notes:[],gl:[],saves:[],branches:[],pin:'',salt:'',plen:4,entries:[]};
+var S={rent:0,tax:0,goal:0,payDow:1,hook:'',dayGoal:0,goalDate:'',ins:0,cons:0,fp:0,fills:[],wpay:[],lim:[],svc:[],odo:0,odoD:'',carName:'Личное авто',carOdo:0,timerOn:false,autoPct:0,autoPlace:'Копилка',csv:[],plans:[],cf:[],bonuses:[],debts:[],rec:[],ledger:[],notes:[],gl:[],saves:[],branches:[],pin:'',salt:'',plen:4,entries:[]};
 var tg=window.Telegram&&window.Telegram.WebApp,cs=null;
 try{
   if(tg&&tg.initData){
@@ -536,8 +559,8 @@ function csLoad(done){
     cs.getItems(keys,function(err2,vals){
       if(!err2&&vals){
         if(vals.s){try{var o=JSON.parse(vals.s);S.rent=o.rent;S.tax=o.tax;S.goal=o.goal;if(o.payDow!==undefined){S.payDow=o.payDow;}if(o.hook){S.hook=o.hook;}if(o.dayGoal){S.dayGoal=o.dayGoal;}if(o.goalDate){S.goalDate=o.goalDate;}if(o.ins!==undefined){S.ins=o.ins;}if(o.pin){S.pin=o.pin;S.salt=o.salt;S.plen=o.plen||4;}if(o.cons){S.cons=o.cons;}if(o.fp){S.fp=o.fp;}if(o.odo!==undefined){S.odo=o.odo;S.odoD=o.odoD||'';}if(o.carName){S.carName=o.carName;}if(o.carOdo!==undefined){S.carOdo=o.carOdo;}if(o.timerOn!==undefined){S.timerOn=o.timerOn;}if(o.autoPct!==undefined){S.autoPct=o.autoPct;}if(o.autoPlace){S.autoPlace=o.autoPlace;}}catch(e){}}
-        S.entries=[];S.bonuses=[];S.ledger=[];S.notes=[];S.gl=[];S.saves=[];S.debts=[];S.rec=[];S.fills=[];S.svc=[];S.csv=[];S.plans=[];S.cf=[];S.wpay=[];
-        var PM={l:'ledger',n:'notes',g:'gl',v:'saves',d:'debts',r:'rec',f:'fills',c:'svc',k:'csv',p:'plans',q:'cf',w:'wpay'};
+        S.entries=[];S.bonuses=[];S.ledger=[];S.notes=[];S.gl=[];S.saves=[];S.debts=[];S.rec=[];S.fills=[];S.svc=[];S.csv=[];S.plans=[];S.cf=[];S.wpay=[];S.lim=[];
+        var PM={l:'ledger',n:'notes',g:'gl',v:'saves',d:'debts',r:'rec',f:'fills',c:'svc',k:'csv',p:'plans',q:'cf',w:'wpay',m:'lim'};
         keys.forEach(function(k){
           if(k==='h'&&vals[k]){try{S.branches=JSON.parse(vals[k]);}catch(e){}}
           if(k.length>1&&PM[k.charAt(0)]&&vals[k]){try{S[PM[k.charAt(0)]].push(JSON.parse(vals[k]));}catch(e){}}
@@ -720,24 +743,25 @@ $('pdow').addEventListener('change',function(){S.payDow=parseInt($('pdow').value
 });
 $('add').onclick=function(){
   if(!$('inc').value&&!num('fuel')&&!num('oth')){return;}
-  var e={id:Date.now(),d:$('d').value||today(),h:num('h'),inc:num('inc'),fuel:num('fuel'),oth:num('oth'),ins:num('insf'),rent:num('rent'),tax:num('tax'),cat:$('cat').value,km:num('km'),l:num('ltr'),iv:getIv()};
+  var e={id:Date.now(),d:$('d').value||today(),h:num('h'),inc:num('inc'),fuel:num('fuel'),oth:num('oth'),ins:num('insf'),rent:num('rent'),tax:num('tax'),cat:$('cat').value,km:num('km'),l:num('ltr'),iv:getIv(),cond:condSel.slice()};
+  var vr=validateShift(e);if(vr.err){$('prev').textContent=vr.err;return;}
   var i=-1,msg;
   if(!edId){S.entries.forEach(function(x,k){if(x.d===e.d&&i<0){i=k;}});}
   if(edId){
     var q=byId(S.entries,edId);
-    if(q>-1){var z=S.entries[q];edOld=z.d;z.d=e.d;z.h=e.h;z.inc=e.inc;z.fuel=e.fuel;z.oth=e.oth;z.ins=e.ins;z.cat=e.cat;z.km=e.km;z.l=e.l;z.iv=e.iv;saveEntry(z);}
+    if(q>-1){var z=S.entries[q];edOld=z.d;z.d=e.d;z.h=e.h;z.inc=e.inc;z.fuel=e.fuel;z.oth=e.oth;z.ins=e.ins;z.cat=e.cat;z.km=e.km;z.l=e.l;z.iv=e.iv;z.cond=e.cond;saveEntry(z);}
     edId=null;$('add').textContent='Добавить смену';$('ecan').style.display='none';
     $('fuel').value=0;$('oth').value=0;$('h').value=0;msg='Изменения сохранены ✔';
   }else if(i>-1){
     var x=S.entries[i];
     x.h+=e.h;x.inc+=e.inc;x.fuel+=e.fuel;x.oth+=e.oth;x.ins=Math.max(x.ins||0,e.ins);
-    x.km=(x.km||0)+e.km;x.l=(x.l||0)+e.l;x.iv=(x.iv||[]).concat(e.iv);
+    x.km=(x.km||0)+e.km;x.l=(x.l||0)+e.l;x.iv=(x.iv||[]).concat(e.iv);x.cond=(x.cond||[]).concat(e.cond.filter(function(c){return (x.cond||[]).indexOf(c)<0;}));
     if(e.oth&&e.cat){x.cat=e.cat;}
     saveEntry(x);msg='Добавлено к смене за эту дату ✔ (бензин и расходы сложились, страховка не дублируется)';
   }else{S.entries.push(e);saveEntry(e);msg='Смена записана ✔';}
   $('inc').value='';$('km').value='';$('ltr').value='';$('insf').value=S.ins;$('ivs').innerHTML=ivRow();$('fuel').value=0;$('h').value=0;clearAuto();
   syncAuto(e.d);if(edOld){syncAuto(edOld);edOld=null;}
-  preview();render();$('prev').textContent=msg;
+  preview();render();$('prev').textContent=msg+(vr.warn.length?' ⚠️ '+vr.warn.join('; '):'');
 };
 $('list').addEventListener('click',function(ev){
   var ei=ev.target.getAttribute&&ev.target.getAttribute('data-e');
@@ -818,7 +842,7 @@ $('rs').onclick=function(){
     (S.bonuses||[]).forEach(removeBonus);removeEntries(S.entries);
     S.entries=o.entries.map(function(e,i){e.id=e.id||Date.now()+i;return e;});
     ['rent','tax','goal','payDow','hook','dayGoal','goalDate','ins','cons','fp','odo','odoD','carName','carOdo','timerOn','autoPct','autoPlace'].forEach(function(k){if(o[k]!==undefined){S[k]=o[k];}});
-    S.bonuses=o.bonuses||[];['ledger','notes','gl','saves','debts','rec','fills','svc','csv','plans','cf','wpay'].forEach(function(k){S[k]=o[k]||[];});if(o.branches&&o.branches.length){S.branches=o.branches;saveBranches();}saveSettings();S.ledger.forEach(function(x){cSave('l',x);});S.notes.forEach(function(x){cSave('n',x);});S.gl.forEach(function(x){cSave('g',x);});S.saves.forEach(function(x){cSave('v',x);});S.debts.forEach(function(x){cSave('d',x);});S.rec.forEach(function(x){cSave('r',x);});S.fills.forEach(function(x){cSave('f',x);});S.svc.forEach(function(x){cSave('c',x);});S.csv.forEach(function(x){cSave('k',x);});S.plans.forEach(function(x){cSave('p',x);});S.cf.forEach(function(x){cSave('q',x);});S.wpay.forEach(function(x){cSave('w',x);});S.entries.forEach(function(e){saveEntry(e);});S.bonuses.forEach(function(b){saveBonus(b);});
+    S.bonuses=o.bonuses||[];['ledger','notes','gl','saves','debts','rec','fills','svc','csv','plans','cf','wpay','lim'].forEach(function(k){S[k]=o[k]||[];});if(o.branches&&o.branches.length){S.branches=o.branches;saveBranches();}saveSettings();S.ledger.forEach(function(x){cSave('l',x);});S.notes.forEach(function(x){cSave('n',x);});S.gl.forEach(function(x){cSave('g',x);});S.saves.forEach(function(x){cSave('v',x);});S.debts.forEach(function(x){cSave('d',x);});S.rec.forEach(function(x){cSave('r',x);});S.fills.forEach(function(x){cSave('f',x);});S.svc.forEach(function(x){cSave('c',x);});S.csv.forEach(function(x){cSave('k',x);});S.plans.forEach(function(x){cSave('p',x);});S.cf.forEach(function(x){cSave('q',x);});S.wpay.forEach(function(x){cSave('w',x);});S.lim.forEach(function(x){cSave('m',x);});S.entries.forEach(function(e){saveEntry(e);});S.bonuses.forEach(function(b){saveBonus(b);});
     $('bt').value='';start();sm('Восстановлено ✔');
   }catch(e){sm('Не получилось: вставь копию целиком');}
 };
@@ -854,7 +878,7 @@ var edId=null,edL=null,edD=null,TK='taxi_timer',TM=null;
 function startEdit(i){
   var e=S.entries[i];if(!e){return;}
   edId=e.id;
-  $('d').value=e.d;$('h').value=e.h;$('inc').value=e.inc;$('fuel').value=e.fuel;$('oth').value=e.oth||0;$('insf').value=e.ins||0;insChips(e.ins>0?1:0);
+  $('d').value=e.d;$('h').value=e.h;$('inc').value=e.inc;$('fuel').value=e.fuel;$('oth').value=e.oth||0;$('insf').value=e.ins||0;insChips(e.ins>0?1:0);condSel=(e.cond||[]).slice();renderCond();
   if(e.cat){$('cat').value=e.cat;}
   $('km').value=e.km||'';$('ltr').value=e.l||'';
   $('ivs').innerHTML='';
@@ -967,7 +991,9 @@ function renderCar(){
   E.forEach(function(x){t+=x.amt;if(x.d.slice(0,7)===ym){m+=x.amt;}});
   var al=carAl();
   $('ch').textContent='🚗 '+(S.carName||'Личное авто');
-  $('cs').innerHTML='<div class="mut">Пробег</div><div class="big">'+Math.round(co)+' км</div><div class="mut">в этом месяце: '+f(m)+' · всего: '+f(t)+'</div>'+(al.length?'<div style="margin-top:6px"><b>🔧 Пора:</b> '+esc(al.join(', '))+'</div>':'');
+  var fo=S.cf.filter(function(x){return x.odo>0;}).sort(function(a,b){return a.odo-b.odo;}),cpk='';
+  if(fo.length){var mo=Math.max(co,fo[fo.length-1].odo),km0=mo-fo[0].odo,sp0=0;E.forEach(function(x){if(x.d>=fo[0].d){sp0+=x.amt;}});if(km0>=50){cpk='<div class="mut">Себестоимость км: <b>'+(sp0/km0).toFixed(1)+' ₽</b> (всего '+f(sp0)+' на '+Math.round(km0)+' км)</div>';}}
+  $('cs').innerHTML='<div class="mut">Пробег</div><div class="big">'+Math.round(co)+' км</div><div class="mut">в этом месяце: '+f(m)+' · всего: '+f(t)+'</div>'+cpk+(al.length?'<div style="margin-top:6px"><b>🔧 Пора:</b> '+esc(al.join(', '))+'</div>':'');
   $('ctabs').innerHTML=[['x','Траты'],['s','ТО'],['f','Заправки'],['p','Планы']].map(function(q){return '<button class="chip'+(q[0]===carTab?' on':'')+'" data-ct="'+q[0]+'">'+q[1]+'</button>';}).join('');
   ['x','s','f','p'].forEach(function(k){$('ct_'+k).style.display=k===carTab?'block':'none';});
   /* траты */
@@ -1075,7 +1101,9 @@ $('cfst').addEventListener('click',function(e){var v=e.target.closest('[data-st]
 $('cftp').addEventListener('click',function(e){var v=e.target.getAttribute('data-ft');if(v){cfT=cfT===v?'':v;renderCar();}});
 $('cfadd').onclick=function(){
   var l=num('cfl'),p=num('cfp'),a=num('cfa')||(l>0&&p>0?Math.round(l*p):0);if(!a){return;}
-  var o=num('cfo'),fl={id:Date.now(),d:$('cfd').value||today(),l:l,amt:a,odo:o,t:cfT,st:cfS,pr:p||(l>0?Math.round(a/l*100)/100:0)};
+  var o=num('cfo');
+  if(o>0&&o<(S.carOdo||0)-1){$('cfm').textContent='Пробег '+Math.round(o)+' меньше текущего '+Math.round(S.carOdo)+', проверь. Заправка записана.';}else{$('cfm').textContent='';}
+  var fl={id:Date.now(),d:$('cfd').value||today(),l:l,amt:a,odo:o,t:cfT,st:cfS,pr:p||(l>0?Math.round(a/l*100)/100:0)};
   var le={id:Date.now()+1,b:'car',d:fl.d,amt:a,n:'Бензин'+(cfT?' '+cfT:''),fl:fl.id};
   S.cf.push(fl);cSave('q',fl);S.ledger.push(le);cSave('l',le);
   if(o>(S.carOdo||0)){S.carOdo=o;saveSettings();}
@@ -1108,6 +1136,127 @@ $('cpl').addEventListener('click',function(e){
   }
   if(x!==null){var k=byId(S.plans,x);if(k>-1){cDel('p',S.plans.splice(k,1)[0]);render();renderCar();}}
 });
+
+/* ---------- условия дня, проверки, лимиты, поиск, переводы ---------- */
+var COND=[['☔','Дождь'],['❄️','Снег'],['🥶','Мороз'],['🚗','Пробки'],['🎉','Праздник'],['🌫','Туман']],condSel=[],deepDone=false;
+function renderCond(){
+  $('cndc').innerHTML=COND.map(function(c){return '<button class="chip'+(condSel.indexOf(c[1])>-1?' on':'')+'" data-cn="'+c[1]+'" type="button">'+c[0]+' '+c[1]+'</button>';}).join('');
+}
+$('cndc').addEventListener('click',function(e){
+  var t=e.target.getAttribute('data-cn');if(!t){return;}
+  var i=condSel.indexOf(t);if(i>-1){condSel.splice(i,1);}else{condSel.push(t);}
+  renderCond();
+});
+function validateShift(e){
+  var warn=[],iv=e.iv||[],all=iv.slice();
+  S.entries.forEach(function(x){if(x.d===e.d&&x.id!==edId){all=all.concat(x.iv||[]);}});
+  var R=all.map(function(x){var a=tm(x.a);return [a,a+dur(x.a,x.b)];}).sort(function(p,q){return p[0]-q[0];});
+  for(var i=1;i<R.length;i++){if(R[i][0]<R[i-1][1]-1e-9){return {err:'Интервалы пересекаются, проверь время.',warn:[]};}}
+  var h=e.h||0;
+  if(h>20){warn.push('смена больше 20 часов');}
+  if(h>0&&e.inc>0){var r=e.inc/h;if(r>3000){warn.push('доход в час выше 3 000 ₽, проверь сумму');}else if(r<150){warn.push('доход в час ниже 150 ₽, проверь сумму или время');}}
+  if(e.inc>40000){warn.push('доход за день больше 40 000 ₽');}
+  if(iv.length&&!e.inc){warn.push('не указан доход');}
+  return {err:'',warn:warn};
+}
+function renderCondAn(){
+  var h='';
+  COND.forEach(function(c){
+    var A={i:0,h:0,n:0},B={i:0,h:0,n:0};
+    S.entries.forEach(function(e){
+      if(!(e.h>0)){return;}
+      var t=(e.cond||[]).indexOf(c[1])>-1?A:B;
+      t.i+=e.inc;t.h+=e.h;t.n++;
+    });
+    if(!A.n){return;}
+    var ra=A.i/A.h,rb=B.h?B.i/B.h:0;
+    var txt=(A.n>=2&&B.n>=1)?(f(ra)+'/ч против '+f(rb)+'/ч без этого ('+(ra>=rb?'+':'−')+Math.abs(Math.round((ra-rb)/rb*100))+'%)'):('мало данных, дней: '+A.n);
+    h+=rw(c[0]+' '+c[1],txt);
+  });
+  $('condan').innerHTML=h||'<span class="mut">Отмечай условия дня в смене (дождь, снег, пробки), и здесь появится, как они влияют на доход в час.</span>';
+}
+function limSpent(cat){
+  var ym=today().slice(0,7),t=0,lc=cat.toLowerCase();
+  S.ledger.forEach(function(x){if(x.b!=='exp'||x.d.slice(0,7)!==ym){return;}if(cat==='Все расходы'||String(x.n||'').toLowerCase()===lc){t+=x.amt;}});
+  return t;
+}
+function limAl(){
+  var L=[];
+  S.lim.forEach(function(l){if(l.amt>0){var p=limSpent(l.cat)/l.amt*100;if(p>=80){L.push(l.cat+' '+Math.round(p)+'%');}}});
+  return L;
+}
+function renderLim(b){
+  var on=b&&b.id==='exp';
+  $('limc').style.display=on?'block':'none';if(!on){return;}
+  $('limcat').innerHTML=['Все расходы'].concat(b.quick||[]).map(function(c){return '<option>'+esc(c)+'</option>';}).join('');
+  var h='';
+  S.lim.forEach(function(l){
+    var sp=limSpent(l.cat),p=l.amt>0?sp/l.amt*100:0,col=p>=100?'var(--bad)':(p>=80?'#e08a00':'inherit');
+    h+='<div class="e" style="display:block"><div style="display:flex;justify-content:space-between"><b>'+esc(l.cat)+'</b><span style="color:'+col+'">'+f(sp)+' из '+f(l.amt)+' ('+Math.round(p)+'%)</span></div><div class="bar" style="margin:6px 0"><i style="width:'+Math.min(100,p)+'%;'+(p>=80?'background:'+col:'')+'"></i></div><button class="s" data-lx="'+l.id+'">✕ убрать</button></div>';
+  });
+  $('liml').innerHTML=h||'<span class="mut">Лимитов пока нет</span>';
+}
+$('limadd').onclick=function(){
+  var cat=$('limcat').value,a=num('lima');if(!cat||!(a>0)){return;}
+  var ex=null;S.lim.forEach(function(l){if(l.cat===cat){ex=l;}});
+  if(ex){ex.amt=a;cSave('m',ex);}else{var x={id:Date.now(),cat:cat,amt:a};S.lim.push(x);cSave('m',x);}
+  $('lima').value='';render();renderLedger();
+};
+$('liml').addEventListener('click',function(e){
+  var id=e.target.getAttribute('data-lx');if(id===null){return;}
+  var i=byId(S.lim,id);if(i>-1){cDel('m',S.lim.splice(i,1)[0]);render();renderLedger();}
+});
+function renderMcat(r){
+  var pm=mStats(mAdd(mY,-1)),tot=r.oe;
+  var keys=Object.keys(r.cats).sort(function(a,b){return r.cats[b]-r.cats[a];});
+  $('mcat').innerHTML=keys.length?keys.map(function(k){
+    var v=r.cats[k],pv=pm.cats[k]||0,sh=tot?Math.round(v/tot*100):0,dl=pv?Math.round((v-pv)/pv*100):null;
+    return '<div class="row"><span>'+esc(k)+'</span><span>'+f(v)+' · '+sh+'%'+(dl!==null?' <span class="'+(dl>0?'bad':'ok')+'">'+(dl>0?'▲':'▼')+Math.abs(dl)+'%</span>':'')+'</span></div><div class="bar" style="height:6px;margin:0 0 6px"><i style="width:'+sh+'%"></i></div>';
+  }).join(''):'<span class="mut">Расходов в этом месяце нет</span>';
+}
+function renderSearch(){
+  var q=$('sq1').value.trim().toLowerCase(),ft=$('sf').value,per=$('sp1').value,td=today(),from='';
+  if(per==='m'){from=td.slice(0,7)+'-01';}else if(per==='30'){from=addDays(td,-29);}else if(per==='7'){from=addDays(td,-6);}
+  function okd(d){return !from||(d||'')>=from;}
+  function mt(t){return !q||String(t||'').toLowerCase().indexOf(q)>-1;}
+  var R=[];
+  if(ft==='all'||ft==='led'){S.ledger.forEach(function(x){var b=br(x.b);if(!b||!okd(x.d)){return;}var n=x.n||b.name;if(mt(n)||mt(b.name)){R.push({d:x.d,h:esc(b.icon)+' '+esc(n),a:b.kind==='in'?x.amt:-x.amt});}});}
+  if(ft==='all'||ft==='taxi'){S.entries.forEach(function(e){if(okd(e.d)&&mt('такси смена '+(e.cond||[]).join(' '))){R.push({d:e.d,h:'🚕 Смена · '+e.h+' ч · доход '+f(e.inc)+((e.cond||[]).length?' · '+esc(e.cond.join(', ')):''),a:earn(e)});}});}
+  if(ft==='all'||ft==='debt'){S.debts.forEach(function(x){if(okd(x.d)&&mt(x.who)){R.push({d:x.d,h:'💳 '+esc(x.who)+(x.dir==='in'?' (мне должны)':' (я должен)'),a:null});}});}
+  if(ft==='all'||ft==='save'){S.saves.forEach(function(x){if(okd(x.d)&&mt(x.p)){R.push({d:x.d,h:'💼 '+esc(x.p),a:x.amt});}});}
+  if(ft==='all'||ft==='note'){S.notes.forEach(function(x){if(okd(x.d)&&(mt(x.t)||mt(x.x))){R.push({d:x.d,h:'📝 '+esc(x.t||'Заметка'),a:null});}});}
+  if(ft==='all'||ft==='goal'){S.gl.forEach(function(x){if(mt(x.name)){R.push({d:x.doneD||'',h:'🎯 '+esc(x.name)+(x.done?' (выполнено)':''),a:null});}});}
+  R.sort(function(a,b){return (b.d||'')>(a.d||'')?1:-1;});
+  var sum=0,cnt=0;R.forEach(function(x){if(x.a!==null){sum+=x.a;cnt++;}});
+  var h='<div class="mut" style="margin-bottom:6px">Найдено: '+R.length+(cnt?' · сумма '+(sum>=0?'+':'−')+f(Math.abs(sum)):'')+'</div>';
+  R.slice(0,100).forEach(function(x){h+='<div class="e"><div>'+x.h+' <span class="mut">'+(x.d?dm(x.d):'')+'</span></div><div>'+(x.a===null?'':'<b class="'+cls(x.a)+'">'+(x.a>=0?'+':'−')+f(Math.abs(x.a))+'</b>')+'</div></div>';});
+  $('sr').innerHTML=h;
+}
+['sq1','sf','sp1'].forEach(function(id){$(id).addEventListener(id==='sq1'?'input':'change',renderSearch);});
+function placeBal(){var pl={};S.saves.forEach(function(x){pl[x.p]=(pl[x.p]||0)+x.amt;});return pl;}
+$('tgo2').onclick=function(){
+  var from=$('tfrom').value,to=$('tto').value.trim(),a=num('tamt'),pl=placeBal();
+  if(!from||!to||!(a>0)){$('tmsg').textContent='Выбери, откуда и куда, и впиши сумму.';return;}
+  if(from===to){$('tmsg').textContent='Это одно и то же место.';return;}
+  if((pl[from]||0)<a){$('tmsg').textContent='На «'+from+'» только '+f(pl[from]||0)+'.';return;}
+  var id=Date.now(),d=today();
+  var x1={id:id,d:d,p:from,amt:-a,tr:String(id)},x2={id:id+1,d:d,p:to,amt:a,tr:String(id)};
+  S.saves.push(x1);S.saves.push(x2);cSave('v',x1);cSave('v',x2);
+  $('tamt').value='';$('tto').value='';$('tmsg').textContent='Переведено: '+from+' → '+to+', '+f(a);renderSaves();render();
+};
+var hs=false;try{hs=localStorage.getItem('taxi_hs')==='1';}catch(e){}
+function applyHs(){document.documentElement.classList.toggle('hs',hs);$('eye').textContent=hs?'🙈':'👁';}
+$('eye').onclick=function(){hs=!hs;try{localStorage.setItem('taxi_hs',hs?'1':'0');}catch(e){}applyHs();};
+applyHs();
+function deep(){
+  if(deepDone){return;}deepDone=true;
+  var sp='';
+  try{sp=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'';}catch(e){}
+  if(!sp){sp=(location.hash||'').replace('#','');}
+  if(sp==='quick'||sp==='expense'){show('home');$('qf').style.display='block';renderQuick();$('ql').focus();}
+  else if(sp==='taxi'||sp==='shift'){show('taxi');}
+  else if(sp==='car'){openView('car');}
+}
 
 /* ---------- аналитика, копилка, быстрая строка ---------- */
 var edOld=null,cY=today().slice(0,7);
@@ -1244,7 +1393,7 @@ $('cg').addEventListener('click',function(ev){
   var x=null;S.entries.forEach(function(e){if(e.d===d){x=e;}});
   $('ci').textContent=x?(dm(d)+': '+x.h+' ч, доход '+f(x.inc)+', заработал '+f(earn(x))+(x.h?', '+f(x.inc/x.h)+'/ч':'')):(dm(d)+': смены нет');
 });
-function renderInsights(){renderAdvice();renderFc();renderRecs();renderCmp();renderCal();}
+function renderInsights(){renderAdvice();renderFc();renderRecs();renderCmp();renderCal();renderCondAn();}
 
 /* ---------- оплата недель ---------- */
 var wfCur=null;
@@ -1273,7 +1422,7 @@ function svcAlerts(){
   S.svc.forEach(function(x){var left=x.at+x.every-co;if(left<=Math.max(500,x.every*0.05)){L.push(x.name+(left<0?' (просрочено на '+Math.round(-left)+' км)':' (через '+Math.round(left)+' км)'));}});
   return L;
 }
-function svcHtml(){var A=svcAlerts().concat(carAl());return A.length?'<div style="margin-top:8px"><b>🔧 Пора:</b> '+esc(A.join(', '))+'</div>':'';}
+function svcHtml(){var A=svcAlerts().concat(carAl()),L=limAl();return (A.length?'<div style="margin-top:8px"><b>🔧 Пора:</b> '+esc(A.join(', '))+'</div>':'')+(L.length?'<div style="margin-top:8px"><b>⚠️ Лимиты:</b> '+esc(L.join(', '))+'</div>':'');}
 function renderSvc(){
   var co=curOdo(),set=!!S.odoD;
   $('odi').textContent=set?('Сейчас: '+Math.round(co)+' км (обновлено '+dm(S.odoD)+', дальше растёт из пробега в сменах)'):'Впиши пробег с одометра, дальше он будет расти сам из пробега в сменах.';
@@ -1318,9 +1467,9 @@ $('qc').addEventListener('click',function(e){
 });
 
 /* ---------- бензин ---------- */
-var STN=[{n:'Лукойл',c:'#e4002b',t:'#fff',i:'ЛК'},{n:'Роснефть',c:'#ffd100',t:'#111',i:'РН'},{n:'Газпромнефть',c:'#0072ce',t:'#fff',i:'ГПН'},{n:'Татнефть',c:'#00a651',t:'#fff',i:'ТН'},{n:'Башнефть',c:'#00843d',t:'#fff',i:'БН'},{n:'Нефтьмагистраль',c:'#f26522',t:'#fff',i:'НМ'},{n:'Трасса',c:'#6b7280',t:'#fff',i:'Т'},{n:'Другая',c:'#9ca3af',t:'#111',i:'…'}];
+var STN=[{n:'Лукойл',c:'#e4002b',t:'#fff',i:'ЛК'},{n:'Роснефть',c:'#ffd100',t:'#111',i:'РН'},{n:'Газпромнефть',c:'#0072ce',t:'#fff',i:'ГПН'},{n:'Татнефть',c:'#00a651',t:'#fff',i:'ТН'},{n:'Нефтьмагистраль',c:'#f26522',t:'#fff',i:'НМ'},{n:'Матрешка',c:'#e91e63',t:'#fff',i:'МТ'},{n:'Терминал',c:'#1f2937',t:'#fff',i:'Т'},{n:'Другая',c:'#9ca3af',t:'#111',i:'…'}];
 var FT=['92','95','95+','98','100','ДТ'],cfS='',cfT='',pTab='a';
-function badge(n){for(var i=0;i<STN.length;i++){if(STN[i].n===n){return '<span class="bd" style="background:'+STN[i].c+';color:'+STN[i].t+'">'+STN[i].i+'</span>';}}return '';}
+function badge(n){for(var i=0;i<STN.length;i++){if(STN[i].n===n){return '<span class="bd" style="background:'+STN[i].c+';color:'+STN[i].t+'">'+STN[i].i+'</span>';}}return n?'<span class="bd" style="background:#9ca3af;color:#111">'+esc(n.charAt(0))+'</span>':'';}
 function renderFills(){
   var h='';
   S.fills.slice().sort(function(a,b){return b.d>a.d?1:(b.d<a.d?-1:b.id-a.id);}).slice(0,8).forEach(function(x){
@@ -1360,7 +1509,7 @@ function getIv(){
   return out;
 }
 function showAuto(id,on){$(id).style.display=on?'inline-block':'none';}
-function clearAuto(){['ai','af'].forEach(function(id){showAuto(id,false);});$('ivsum').textContent='';insChips(S.ins>0?1:0);}
+function clearAuto(){['ai','af'].forEach(function(id){showAuto(id,false);});$('ivsum').textContent='';insChips(S.ins>0?1:0);condSel=[];renderCond();}
 function autoFuel(){if(S.cons>0&&S.fp>0&&num('km')>0){$('fuel').value=Math.round(num('km')*S.cons/100*S.fp);showAuto('af',true);}}
 function syncIv(){
   var L=getIv();
@@ -1419,7 +1568,7 @@ function renderTimes(){
 }
 
 /* ---------- ветки, расходы, доходы ---------- */
-var VIEWS=['home','taxi','taxiset','ledger','notes','goals','saves','months','debts','settings','car'];
+var VIEWS=['home','taxi','taxiset','search','ledger','notes','goals','saves','months','debts','settings','car'];
 var QE=['Продукты','Бензин','Кафе','Связь','Подписки','Дом','Одежда','Здоровье','Транспорт','Другое'];
 var QI=['Подработка','Продажа','Подарок','Возврат долга','Кэшбэк','Другое'];
 var SQ=['Наличные','Карта','Вклад','Накопительный счёт','Сейф','Копилка','Другое'];
@@ -1482,7 +1631,7 @@ function renderLedger(){
   });
   $('ll').innerHTML=h||'<span class="mut">Пока нет записей</span>';
   $('ldel').style.display=b.builtin?'none':'inline-block';
-  renderRec();
+  renderRec();renderLim(b);
 }
 function renderNotes(){
   var h='';
@@ -1517,13 +1666,16 @@ function renderGoals(){
 }
 function renderSaves(){
   $('sh').innerHTML='<div class="mut">Всего отложено</div><div class="big">'+f(savesTotal())+'</div>';
+  var pb=placeBal(),pk=Object.keys(pb).filter(function(k){return pb[k]>0;});
+  $('tfrom').innerHTML=pk.map(function(k){return '<option value="'+esc(k)+'">'+esc(k)+' ('+f(pb[k])+')</option>';}).join('')||'<option value="">нет денег в местах</option>';
+  $('tlist').innerHTML=SQ.concat(Object.keys(pb)).map(function(k){return '<option value="'+esc(k)+'">';}).join('');
   var cur=$('sp').value.trim();
   $('sq').innerHTML=SQ.map(function(q){return '<button class="chip'+(q===cur?' on':'')+'" data-p="'+esc(q)+'">'+esc(q)+'</button>';}).join('');
   var pl={};S.saves.forEach(function(x){pl[x.p]=(pl[x.p]||0)+x.amt;});
   $('sb').innerHTML=Object.keys(pl).map(function(k){return rw(esc(k),f(pl[k]));}).join('')||'<span class="mut">Пока пусто</span>';
   var h='';
   S.saves.slice().reverse().slice(0,30).forEach(function(x){
-    h+='<div class="e"><div><b>'+esc(x.p)+'</b> <span class="mut">'+dm(x.d)+'</span></div><div><b class="'+(x.amt>=0?'ok':'bad')+'">'+(x.amt>=0?'+':'−')+f(Math.abs(x.amt))+'</b> <button class="s" data-s="'+x.id+'">✕</button></div></div>';
+    h+='<div class="e"><div><b>'+(x.tr?'🔄 ':'')+esc(x.p)+'</b> <span class="mut">'+dm(x.d)+'</span></div><div><b class="'+(x.amt>=0?'ok':'bad')+'">'+(x.amt>=0?'+':'−')+f(Math.abs(x.amt))+'</b> <button class="s" data-s="'+x.id+'">✕</button></div></div>';
   });
   $('sl').innerHTML=h||'<span class="mut">Пока пусто</span>';
 }
@@ -1552,10 +1704,11 @@ function renderMonths(){
   for(i=5;i>=0;i--){y=mAdd(mY,-i);L.push({m:y,p:mStats(y).p});}
   L.forEach(function(x){mx=Math.max(mx,Math.abs(x.p));});
   $('mc').innerHTML=L.map(function(x){return '<div class="cb"><i class="'+(x.p<0?'neg':'')+'" style="height:'+Math.max(4,Math.abs(x.p)/mx*85)+'%"></i><span>'+MN[+x.m.slice(5,7)-1].slice(0,3)+'</span></div>';}).join('');
+  renderMcat(r);
 }
 function openView(v){
   show(v);
-  if(v==='notes'){renderNotes();}if(v==='goals'){renderGoals();}if(v==='saves'){renderSaves();}if(v==='months'){renderMonths();}if(v==='debts'){renderDebts();}if(v==='settings'){renderHome();}if(v==='car'){$('cn').value=S.carName||'';$('co').value=Math.round(S.carOdo||0)||'';$('cxd').value=today();$('cfd').value=today();$('cfo').value=Math.round(S.carOdo||0)||'';renderCar();}
+  if(v==='notes'){renderNotes();}if(v==='goals'){renderGoals();}if(v==='saves'){renderSaves();}if(v==='months'){renderMonths();}if(v==='debts'){renderDebts();}if(v==='settings'){renderHome();}if(v==='search'){renderSearch();}if(v==='car'){$('cn').value=S.carName||'';$('co').value=Math.round(S.carOdo||0)||'';$('cxd').value=today();$('cfd').value=today();$('cfo').value=Math.round(S.carOdo||0)||'';renderCar();}
 }
 function byId(arr,id){for(var i=0;i<arr.length;i++){if(String(arr[i].id)===String(id)){return i;}}return -1;}
 document.addEventListener('click',function(e){
@@ -1646,7 +1799,11 @@ $('sin').onclick=function(){saveOp(1);};
 $('sout').onclick=function(){saveOp(-1);};
 $('sl').addEventListener('click',function(e){
   var id=e.target.getAttribute('data-s');if(id===null){return;}
-  var i=byId(S.saves,id);if(i>-1){cDel('v',S.saves.splice(i,1)[0]);renderSaves();render();}
+  var i=byId(S.saves,id);if(i<0){return;}
+  var tr=S.saves[i].tr;
+  if(tr){S.saves=S.saves.filter(function(y){if(y.tr===tr){cDel('v',y);return false;}return true;});}
+  else{cDel('v',S.saves.splice(i,1)[0]);}
+  renderSaves();render();
 });
 $('mp').onclick=function(){mY=mAdd(mY,-1);renderMonths();};
 $('mn').onclick=function(){mY=mAdd(mY,1);renderMonths();};
@@ -1692,15 +1849,16 @@ $('dl').addEventListener('click',function(e){
 
 /* ---------- таблица со всеми данными ---------- */
 function sm(t){$('ss').textContent=t;}
-var P={entries:'e',bonuses:'b',ledger:'l',debts:'d',saves:'v',notes:'n',gl:'g',rec:'r',fills:'f',svc:'c',csv:'k',plans:'p',cf:'q',wpay:'w'};
+var P={entries:'e',bonuses:'b',ledger:'l',debts:'d',saves:'v',notes:'n',gl:'g',rec:'r',fills:'f',svc:'c',csv:'k',plans:'p',cf:'q',wpay:'w',lim:'m'};
 var SCH={
- entries:['Смены такси',[['id','ID'],['d','Дата'],['h','Часов'],['inc','Доход после комиссии'],['fuel','Бензин'],['oth','Прочее'],['ins','Страховка'],['tax','Налог %'],['rent','Аренда в день'],['cat','Категория прочего'],['iv','Интервалы (с-по=доход)'],['km','Пробег, км'],['l','Литров']]],
+ entries:['Смены такси',[['id','ID'],['d','Дата'],['h','Часов'],['inc','Доход после комиссии'],['fuel','Бензин'],['oth','Прочее'],['ins','Страховка'],['tax','Налог %'],['rent','Аренда в день'],['cat','Категория прочего'],['iv','Интервалы (с-по=доход)'],['km','Пробег, км'],['l','Литров'],['cond','Условия']]],
  bonuses:['Доп. доход такси',[['id','ID'],['name','Описание'],['amt','Сумма'],['from','С'],['to','По'],['got','Получено']]],
  ledger:['Доходы и расходы',[['id','ID'],['b','Ветка (id)'],['d','Дата'],['amt','Сумма'],['n','Описание']]],
  debts:['Долги',[['id','ID'],['who','Кто'],['amt','Сумма'],['dir','Тип (out/in)'],['d','Дата']]],
- saves:['Отложенные',[['id','ID'],['p','Где хранится'],['amt','Сумма (+/-)'],['d','Дата'],['au','Авто (дата)']]],
+ saves:['Отложенные',[['id','ID'],['p','Где хранится'],['amt','Сумма (+/-)'],['d','Дата'],['au','Авто (дата)'],['tr','Перевод']]],
  notes:['Заметки',[['id','ID'],['t','Заголовок'],['x','Текст'],['d','Дата']]],
  gl:['Цели',[['id','ID'],['name','Название'],['target','Сумма цели'],['saved','Накоплено'],['date','К дате'],['done','Выполнено'],['doneD','Дата выполнения']]],
+ lim:['Лимиты',[['id','ID'],['cat','Категория'],['amt','Лимит']]],
  wpay:['Оплата недель',[['id','ID'],['start','Неделя с'],['mode','Режим (w/d/c/0)'],['val','Значение']]],
  csv:['Авто: ТО',[['id','ID'],['name','Название'],['every','Каждые, км'],['at','Сделано на, км'],['atD','Дата']]],
  plans:['Авто: планы',[['id','ID'],['name','Название'],['cost','Оценка, ₽'],['done','Сделано']]],
@@ -1726,6 +1884,7 @@ function allBook(){
       rows.push(cols.map(function(c){
         var v=o[c[0]];
         if(c[0]==='quick'){v=(v||[]).join(';');}
+        if(c[0]==='cond'){v=(v||[]).join(';');}
         if(c[0]==='iv'){v=(v||[]).map(function(x){return x.a+'-'+x.b+'='+x.inc+(x.km?'/'+x.km:'');}).join(';');}
         if(v===undefined||v===null){v='';}
         if(typeof v==='boolean'){v=v?1:0;}
@@ -1753,6 +1912,7 @@ function parseWb(wb){
         else if(DATK[key]){o[key]=v===''?'':xd(v);}
         else if(key==='done'||key==='builtin'){o[key]=(v===1||v==='1'||v===true)?1:0;}
         else if(key==='iv'){o.iv=[];String(v).split(';').forEach(function(q){var m=q.match(/(\d\d:\d\d)-(\d\d:\d\d)=([\d.]+)(?:\/([\d.]+))?/);if(m){o.iv.push({a:m[1],b:m[2],inc:parseFloat(m[3]),km:parseFloat(m[4])||0});}});}
+        else if(key==='cond'){o.cond=String(v).split(';').map(function(q){return q.trim();}).filter(Boolean);}
         else if(key==='quick'){o.quick=String(v).split(';').map(function(q){return q.trim();}).filter(Boolean);}
         else{o[key]=String(v);}
       });
@@ -1830,7 +1990,7 @@ function lockNow(){
   var m=bm();
   if(m&&!m.isInited){m.init(function(){bioKey();if(bioReady()){tryBio();}});}else{bioKey();if(bioReady()){tryBio();}}
 }
-function unlock(){unl=true;buf='';$('lock').style.display='none';}
+function unlock(){unl=true;buf='';$('lock').style.display='none';deep();}
 function tryBio(){
   var m=bm();
   if(m){m.authenticate({reason:'Открыть дневник'},function(ok){if(ok){unlock();}});return;}
@@ -1895,7 +2055,7 @@ function start(){
   $('rent').value=S.rent;$('tax').value=S.tax;$('goal').value=S.goal;$('pdow').value=String(S.payDow);$('hook').value=S.hook||'';$('insd').value=S.ins;$('apct').value=S.autoPct||0;$('aplace').value=S.autoPlace||'Копилка';$('cons').value=S.cons;$('fp').value=S.fp;$('fd').value=today();$('od').value=Math.round(curOdo())||'';$('insf').value=S.ins;$('bf').value=today();$('skey').value=skey();$('dg').value=S.dayGoal;$('gd').value=S.goalDate||'';
   $('d').value=today();
   $('mode').textContent=cs?'Данные хранятся в твоём аккаунте Telegram':(syncOn()?'☁️ Синхронизация включена':'Данные хранятся только на этом телефоне');
-  ensureBranches();genRecurring();applyTimer();render();preview();insChips(S.ins>0?1:0);
+  ensureBranches();genRecurring();applyTimer();render();preview();insChips(S.ins>0?1:0);renderCond();
   if(S.pin&&!unl){lockNow();$('lm').textContent='Введи PIN';}else{unlock();}
 }
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){});}
