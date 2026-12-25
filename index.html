@@ -167,6 +167,12 @@ input::-webkit-date-and-time-value{text-align:left}
 <button class="o" id="ecan" style="display:none">Отменить изменение</button>
 <div id="prev" class="mut" style="margin-top:8px"></div>
 </div>
+<div class="c"><h2>📥 Импорт из Яндекс Про</h2>
+<div class="mut">Загрузи таблицу дня (Excel или CSV). Доход и заказы дня обновятся, а бензин и страховка останутся.</div>
+<button id="yimp" class="o">Выбрать файл таблицы</button>
+<input type="file" id="yf" accept=".xlsx,.xls,.csv" style="display:none">
+<div class="mut" id="ypv" style="margin-top:8px"></div>
+<button id="yok" style="display:none"></button></div>
 <div class="c">
 <h2>🗓 Неделя аренды</h2>
 <div id="week"></div>
@@ -430,7 +436,7 @@ input::-webkit-date-and-time-value{text-align:left}
 <div id="lock"><div style="font-size:22px;font-weight:700">🔒 Дневник</div><div class="mut" id="lm">Загрузка…</div><div class="dots" id="dots"></div><div class="pad" id="pad"></div></div>
 <button id="kb">Готово</button>
 <script>
-var VER='2026-12-22q';
+var VER='2026-12-22r';
 (function(){
   try{
     fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
@@ -1309,9 +1315,10 @@ function hourAgg(fn){
     (e.iv||[]).forEach(function(x){
       var a=tm(x.a),d=dur(x.a,x.b);if(a===null||d<=0){return;}
       used=true;
-      var rate=x.inc/d,t=a,end=a+d;
+      var rate=(e.ord&&e.ord.length)?0:x.inc/d,t=a,end=a+d;
       while(t<end-1e-9){var hb=Math.floor(t),nx=Math.min(end,hb+1),pt=nx-t;inc[hb%24]+=rate*pt;hrs[hb%24]+=pt;t=nx;}
     });
+    if(used&&e.ord&&e.ord.length){e.ord.forEach(function(o){var q=tm(o.t);if(q!==null){inc[Math.floor(q)%24]+=o.a;}});}
     if(used){n++;}
   });
   return {inc:inc,hrs:hrs,n:n};
@@ -1394,6 +1401,114 @@ $('cg').addEventListener('click',function(ev){
   $('ci').textContent=x?(dm(d)+': '+x.h+' ч, доход '+f(x.inc)+', заработал '+f(earn(x))+(x.h?', '+f(x.inc/x.h)+'/ч':'')):(dm(d)+': смены нет');
 });
 function renderInsights(){renderAdvice();renderFc();renderRecs();renderCmp();renderCal();renderCondAn();}
+
+/* ---------- импорт из Яндекс Про ---------- */
+var yPend=null;
+function yNum(v){if(typeof v==='number'){return v;}var n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isNaN(n)?0:n;}
+function yDate(v){
+  if(v===''||v===undefined||v===null){return '';}
+  if(typeof v==='number'){return xd(v);}
+  var t=String(v).trim(),m;
+  if((m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))){return m[1]+'-'+p2(+m[2])+'-'+p2(+m[3]);}
+  if((m=t.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/))){return m[3]+'-'+p2(+m[2])+'-'+p2(+m[1]);}
+  return '';
+}
+function yTime(v){
+  if(typeof v==='number'){var mn=Math.round((v%1)*1440);return p2(Math.floor(mn/60)%24)+':'+p2(mn%60);}
+  var m=String(v).trim().match(/(\d{1,2})[:.](\d{2})/);
+  return m?p2(+m[1])+':'+m[2]:'';
+}
+function yCol(head,keys){
+  for(var i=0;i<head.length;i++){var h=String(head[i]).toLowerCase();for(var k=0;k<keys.length;k++){if(h.indexOf(keys[k])>-1){return i;}}}
+  return -1;
+}
+function yRows(wb,names,fb){
+  var ws=null;
+  names.forEach(function(n){if(!ws&&wb.Sheets[n]){ws=wb.Sheets[n];}});
+  if(!ws&&wb.SheetNames[fb]){ws=wb.Sheets[wb.SheetNames[fb]];}
+  return ws?XLSX.utils.sheet_to_json(ws,{header:1,defval:''}):[];
+}
+function parseYandex(wb){
+  var days={},ords={},R=yRows(wb,['Дни','Итоги дня','Итоги'],0),i;
+  if(R.length>1){
+    var hd=R[0],cd=yCol(hd,['дата']),ci=yCol(hd,['доход','итого']),ck=yCol(hd,['пробег']),cf=yCol(hd,['бензин']);
+    for(i=1;i<R.length;i++){
+      var d=yDate(R[i][cd]);if(!d){continue;}
+      days[d]={inc:ci>-1?Math.abs(yNum(R[i][ci])):0,km:ck>-1?yNum(R[i][ck]):0,fuel:cf>-1?yNum(R[i][cf]):0};
+    }
+  }
+  var O=yRows(wb,['Заказы'],1);
+  if(O.length>1){
+    var oh=O[0],od=yCol(oh,['дата']),ot=yCol(oh,['время']),oa=yCol(oh,['сумма']);
+    for(i=1;i<O.length;i++){
+      var dd=yDate(O[i][od]),tt=yTime(O[i][ot]),aa=Math.abs(yNum(O[i][oa]));
+      if(!dd||!tt||!(aa>0)){continue;}
+      (ords[dd]=ords[dd]||[]).push({t:tt,a:Math.round(aa*100)/100});
+    }
+  }
+  return {days:days,ords:ords};
+}
+function ivFromOrders(L){
+  var M=L.map(function(o){return {m:Math.round(tm(o.t)*60),a:o.a};}).sort(function(p,q){return p.m-q.m;}),out=[],cur=null;
+  M.forEach(function(o){
+    if(cur&&o.m-cur.last<=60){cur.last=o.m;cur.inc+=o.a;}
+    else{cur={first:o.m,last:o.m,inc:o.a};out.push(cur);}
+  });
+  function hm2(m){m=Math.max(0,Math.min(1439,m));return p2(Math.floor(m/60))+':'+p2(m%60);}
+  return out.map(function(c){return {a:hm2(c.first-20),b:hm2(c.last+10),inc:Math.round(c.inc*100)/100,km:0};});
+}
+function ivInc(iv,ords){
+  iv.forEach(function(x){
+    var a=tm(x.a),d=dur(x.a,x.b),s=0;
+    ords.forEach(function(o){var q=tm(o.t);if(q<a){q+=24;}if(q>=a&&q<=a+d){s+=o.a;}});
+    x.inc=Math.round(s*100)/100;
+  });
+}
+function yApply(Y){
+  var dates={},nw=0,up=0;
+  Object.keys(Y.days).forEach(function(d){dates[d]=1;});
+  Object.keys(Y.ords).forEach(function(d){dates[d]=1;});
+  Object.keys(dates).sort().forEach(function(d){
+    var dd=Y.days[d]||{},ords=(Y.ords[d]||[]).slice().sort(function(a,b){return a.t<b.t?-1:1;});
+    var inc=dd.inc>0?dd.inc:ords.reduce(function(s,o){return s+o.a;},0);
+    var e=null;S.entries.forEach(function(x){if(x.d===d){e=x;}});
+    if(!e){e={id:Date.now()+nw+up,d:d,h:0,inc:0,fuel:0,oth:0,ins:S.ins||0,rent:S.rent,tax:0,cat:'',km:0,l:0,iv:[],cond:[]};S.entries.push(e);nw++;}else{up++;}
+    e.inc=inc;
+    if(ords.length){
+      e.ord=ords;
+      if(!(e.iv&&e.iv.length)){e.iv=ivFromOrders(ords);}else{ivInc(e.iv,ords);}
+    }
+    var h=0;(e.iv||[]).forEach(function(x){h+=dur(x.a,x.b);});
+    if(h>0){e.h=Math.round(h*100)/100;}
+    if(dd.km>0){e.km=dd.km;}
+    if(dd.fuel>0){e.fuel=dd.fuel;}else if(dd.km>0&&S.cons>0&&S.fp>0){e.fuel=Math.round(dd.km*S.cons/100*S.fp);}
+    saveEntry(e);syncAuto(d);
+  });
+  S.entries.sort(function(a,b){return a.d<b.d?-1:(a.d>b.d?1:a.id-b.id);});
+  return {nw:nw,up:up};
+}
+$('yimp').onclick=function(){$('yf').click();};
+$('yf').addEventListener('change',function(){
+  var fl=this.files&&this.files[0],inp=this;if(!fl){return;}
+  if(!window.XLSX){$('ypv').textContent='Библиотека Excel не загрузилась.';return;}
+  fl.arrayBuffer().then(function(buf){
+    var Y=parseYandex(XLSX.read(buf,{type:'array'})),no=0,inc=0;
+    var ds=Object.keys(Y.days).concat(Object.keys(Y.ords).filter(function(d){return !Y.days[d];}));
+    Object.keys(Y.ords).forEach(function(d){no+=Y.ords[d].length;});
+    ds.forEach(function(d){var x=Y.days[d];inc+=(x&&x.inc>0)?x.inc:(Y.ords[d]||[]).reduce(function(s,o){return s+o.a;},0);});
+    if(!ds.length){yPend=null;$('yok').style.display='none';$('ypv').textContent='В таблице не нашёл ни дней, ни заказов. Проверь названия листов и колонок.';return;}
+    yPend=Y;
+    $('ypv').textContent='Найдено: дней '+ds.length+', заказов '+no+', доход '+f(inc)+'.';
+    $('yok').style.display='block';$('yok').textContent='Загрузить в приложение';
+  }).catch(function(){$('ypv').textContent='Не удалось прочитать файл.';});
+  inp.value='';
+});
+$('yok').onclick=function(){
+  if(!yPend){return;}
+  var r=yApply(yPend);yPend=null;$('yok').style.display='none';
+  $('ypv').textContent='Готово: новых дней '+r.nw+', обновлено '+r.up+'. Бензин и пробег можно дописать в смене кнопкой ✏️.';
+  render();
+};
 
 /* ---------- оплата недель ---------- */
 var wfCur=null;
@@ -1540,9 +1655,10 @@ function renderTimes(){
     (e.iv||[]).forEach(function(x){
       var a=tm(x.a),d=dur(x.a,x.b);if(a===null||d<=0){return;}
       any=true;
-      var rate=x.inc/d,t=a,end=a+d;
+      var rate=(e.ord&&e.ord.length)?0:x.inc/d,t=a,end=a+d;
       while(t<end-1e-9){var hb=Math.floor(t),nx=Math.min(end,hb+1),pt=nx-t;inc[hb%24]+=rate*pt;hrs[hb%24]+=pt;t=nx;}
     });
+    if(any&&e.ord&&e.ord.length&&(e.iv||[]).length){e.ord.forEach(function(o){var q=tm(o.t);if(q!==null){inc[Math.floor(q)%24]+=o.a;}});}
   });
   var out='';
   if(any){
@@ -1851,7 +1967,7 @@ $('dl').addEventListener('click',function(e){
 function sm(t){$('ss').textContent=t;}
 var P={entries:'e',bonuses:'b',ledger:'l',debts:'d',saves:'v',notes:'n',gl:'g',rec:'r',fills:'f',svc:'c',csv:'k',plans:'p',cf:'q',wpay:'w',lim:'m'};
 var SCH={
- entries:['Смены такси',[['id','ID'],['d','Дата'],['h','Часов'],['inc','Доход после комиссии'],['fuel','Бензин'],['oth','Прочее'],['ins','Страховка'],['tax','Налог %'],['rent','Аренда в день'],['cat','Категория прочего'],['iv','Интервалы (с-по=доход)'],['km','Пробег, км'],['l','Литров'],['cond','Условия']]],
+ entries:['Смены такси',[['id','ID'],['d','Дата'],['h','Часов'],['inc','Доход после комиссии'],['fuel','Бензин'],['oth','Прочее'],['ins','Страховка'],['tax','Налог %'],['rent','Аренда в день'],['cat','Категория прочего'],['iv','Интервалы (с-по=доход)'],['km','Пробег, км'],['l','Литров'],['cond','Условия'],['ord','Заказы (время=сумма)']]],
  bonuses:['Доп. доход такси',[['id','ID'],['name','Описание'],['amt','Сумма'],['from','С'],['to','По'],['got','Получено']]],
  ledger:['Доходы и расходы',[['id','ID'],['b','Ветка (id)'],['d','Дата'],['amt','Сумма'],['n','Описание']]],
  debts:['Долги',[['id','ID'],['who','Кто'],['amt','Сумма'],['dir','Тип (out/in)'],['d','Дата']]],
@@ -1884,6 +2000,7 @@ function allBook(){
       rows.push(cols.map(function(c){
         var v=o[c[0]];
         if(c[0]==='quick'){v=(v||[]).join(';');}
+        if(c[0]==='ord'){v=(v||[]).map(function(o){return o.t+'='+o.a;}).join(';');}
         if(c[0]==='cond'){v=(v||[]).join(';');}
         if(c[0]==='iv'){v=(v||[]).map(function(x){return x.a+'-'+x.b+'='+x.inc+(x.km?'/'+x.km:'');}).join(';');}
         if(v===undefined||v===null){v='';}
@@ -1912,6 +2029,7 @@ function parseWb(wb){
         else if(DATK[key]){o[key]=v===''?'':xd(v);}
         else if(key==='done'||key==='builtin'){o[key]=(v===1||v==='1'||v===true)?1:0;}
         else if(key==='iv'){o.iv=[];String(v).split(';').forEach(function(q){var m=q.match(/(\d\d:\d\d)-(\d\d:\d\d)=([\d.]+)(?:\/([\d.]+))?/);if(m){o.iv.push({a:m[1],b:m[2],inc:parseFloat(m[3]),km:parseFloat(m[4])||0});}});}
+        else if(key==='ord'){o.ord=[];String(v).split(';').forEach(function(q){var m=q.match(/(\d\d:\d\d)=([\d.]+)/);if(m){o.ord.push({t:m[1],a:parseFloat(m[2])});}});}
         else if(key==='cond'){o.cond=String(v).split(';').map(function(q){return q.trim();}).filter(Boolean);}
         else if(key==='quick'){o.quick=String(v).split(';').map(function(q){return q.trim();}).filter(Boolean);}
         else{o[key]=String(v);}
