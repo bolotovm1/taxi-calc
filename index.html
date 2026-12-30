@@ -458,7 +458,7 @@ input::-webkit-date-and-time-value{text-align:left}
 <div id="lock"><div style="font-size:22px;font-weight:700">🔒 Дневник</div><div class="mut" id="lm">Загрузка…</div><div class="dots" id="dots"></div><div class="pad" id="pad"></div></div>
 <button id="kb">Готово</button>
 <script>
-var VER='2026-12-22x';
+var VER='2026-12-22w';
 (function(){
   try{
     fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
@@ -843,9 +843,7 @@ function renderExtra(){
     h+='<div class="mut" style="margin-top:6px">До '+dm(S.goalDate)+': '+(lf===0?'цель достигнута 🎉':(dd>0?dd+' дн., нужно '+f(lf/dd)+' чистыми в день':'срок вышел, не хватает '+f(lf)))+'</div>';
   }
   if(!S.rent){h+='<div class="mut" style="margin-top:8px">Задай аренду, цели и бензин: ⚙️ в шапке такси.</div>';}
-  var ta=todayAdv(0),tb=todayAdv(1);
-  if(ta.line){h+='<div style="margin-top:8px"><b>💡 Сегодня лучше:</b> '+ta.line+'</div>';}
-  if(tb.line){h+='<div style="margin-top:6px"><b>🌅 Завтра лучше:</b> '+tb.line+((tb.start!==null&&tb.start<8)?' ⏰ рано: с '+p2(tb.start)+':00':'')+'</div>';}
+  var ta=todayAdv();if(ta.line){h+='<div style="margin-top:8px"><b>💡 Сегодня лучше:</b> '+ta.line+'</div>';}
   $('today').innerHTML=h;
   var L=E.slice(-14),mx=1;
   L.forEach(function(e){mx=Math.max(mx,Math.abs(net(e)));});
@@ -1558,20 +1556,20 @@ function planDay(r,goal){
   for(h=0;h<24;h++){if(sel[h]!==undefined){if(cur&&cur[1]===h){cur[1]=h+1;}else{cur=[h,h+1];w.push(cur);}}}
   return {w:w,n:n,tot:tot,need:need,ok:need>0?tot>=need:n>0,fixed:c.fixed,none:!cand.length};
 }
-function todayAdv(off){
-  var wd=pd(addDays(today(),off||0)).getDay(),H=hwAgg(),own=H.days[wd]>=2,r=rates2(H,own?wd:-1),i,has=false;
+function todayAdv(){
+  var wd=pd(today()).getDay(),H=hwAgg(),own=H.days[wd]>=2,r=rates2(H,own?wd:-1),i,has=false;
   for(i=0;i<24;i++){if(r[i]>0){has=true;}}
   if(!has){return {line:'',full:'<span class="mut">Пока мало данных: нужны смены с интервалами или заказами из таблицы, хотя бы по 2 дня на каждый час.</span>'};}
   var P=planDay(r,S.dayGoal),nm=DN[wd];
   var tail=P.need>0?(P.ok?'':' (цель '+f(S.dayGoal)+' за 12 ч не набирается)'):'';
   var line=fmtW(P.w)+' ('+P.n+' ч)'+tail;
-  var full='<div><b>'+(off?'Завтра, ':'Сегодня, ')+nm+': '+fmtW(P.w)+'</b> ('+P.n+' ч)'+((P.w.length&&P.w[0][0]<8)?' ⏰ рано, с '+p2(P.w[0][0])+':00':'')+'</div>';
+  var full='<div><b>Сегодня, '+nm+': '+fmtW(P.w)+'</b> ('+P.n+' ч)</div>';
   if(P.need>0){full+='<div class="mut" style="margin-top:4px">Чтобы выйти на цель дня '+f(S.dayGoal)+' чистыми (с арендой и страховкой нужно ≈ '+f(P.need)+' до расходов), ожидаемо ≈ '+f(P.tot)+(P.ok?'':'. Максимум по статистике, цель не набирается')+'.</div>';}
   else{full+='<div class="mut" style="margin-top:4px">Это самые доходные часы. Задай цель на день в настройках такси, и совет подстроится под неё.</div>';}
   if(!own){full+='<div class="mut" style="margin-top:4px">По '+nm+' данных мало (дней: '+H.days[wd]+'), совет по всем дням недели.</div>';}
-  return {line:line,full:full,start:P.w.length?P.w[0][0]:null};
+  return {line:line,full:full};
 }
-function renderAdvice(){var a=todayAdv(0),b=todayAdv(1);$('adv').innerHTML=a.full+(b.line?'<div style="border-top:1px solid var(--bd);margin:10px 0"></div>'+b.full:'');}
+function renderAdvice(){var a=todayAdv();$('adv').innerHTML=a.full;}
 function monthPlanHtml(){
   if(!(S.goalM>0)){return '<span class="mut">Месячная цель не задана: ⚙️ такси → Цели такси.</span>';}
   var td=today(),ym=td.slice(0,7),got=mStats(ym).taxi,left=S.goalM-got;
@@ -1751,11 +1749,6 @@ function curOdo(){
     if(e.d>S.odoD||(e.d===S.odoD&&S.odoT&&(e.kmT||e.id)>S.odoT)){k+=e.km||0;}
   });
   return k;
-}
-function svcAlerts(){
-  var co=curOdo(),L=[];if(!S.odoD){return L;}
-  S.svc.forEach(function(x){var left=x.at+x.every-co;if(left<=Math.max(500,x.every*0.05)){L.push(x.name+(left<0?' (просрочено на '+Math.round(-left)+' км)':' (через '+Math.round(left)+' км)'));}});
-  return L;
 }
 function svcHtml(){var A=svcAlerts().concat(carAl()),L=limAl();return (A.length?'<div style="margin-top:8px"><b>🔧 Пора:</b> '+esc(A.join(', '))+'</div>':'')+(L.length?'<div style="margin-top:8px"><b>⚠️ Лимиты:</b> '+esc(L.join(', '))+'</div>':'');}
 function renderSvc(){
